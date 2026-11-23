@@ -318,7 +318,7 @@ function renderRatio(){
     $("fmin").oninput=e=>{S.forageMin=Math.max(0,Math.min(100,+e.target.value||0));update()};
     $("fmax").oninput=e=>{S.forageMax=Math.max(0,Math.min(100,+e.target.value||0));update()};
   } else {
-    r.innerHTML = `<div class="seg" id="fcSeg"><button type="button" data-f="50">50 / 50</button><button type="button" data-f="60">60 / 40</button><button type="button" data-f="70">70 / 30</button></div>
+    r.innerHTML = `<div class="seg" id="fcSeg"><button type="button" data-f="50">50 / 50</button><button type="button" data-f="60">60 / 40</button></div>
       <div class="field"><label for="ffix">Forage share (% of DM)</label><input type="number" id="ffix" value="${S.forageFixed}" step="1">
       <input type="range" id="ffixR" min="30" max="100" step="1" value="${S.forageFixed}" aria-label="Forage share"></div>`;
     const set=v=>{S.forageFixed=v;$("ffix").value=v;$("ffixR").value=v;markFC();update()};
