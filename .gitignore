@@ -27,3 +27,8 @@ dist-ssr
 .playwright-mcp/
 home.png
 *.playwright-trace.zip
+
+# projects.lynnhamad.com build output
+projects/site/
+projects/.wrangler/
+__pycache__/

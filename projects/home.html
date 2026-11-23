@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lynn's Projects</title>
+<meta name="description" content="Tools and calculators built from veterinary and agronomy coursework.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f1ea;--panel:#fffdf8;--ink:#1d2a22;--muted:#66706a;--line:#e2ddd1;--green:#2f6b4f;--green-soft:#e3efe7}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#141a16;--panel:#1b231e;--ink:#e7ece8;--muted:#9aa59e;--line:#2c3730;--green:#6fbf93;--green-soft:#21362b}}
+:root[data-theme="dark"]{--bg:#141a16;--panel:#1b231e;--ink:#e7ece8;--muted:#9aa59e;--line:#2c3730;--green:#6fbf93;--green-soft:#21362b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:56px 16px}
+h1{font-family:Fraunces,Georgia,serif;font-size:clamp(30px,5vw,44px);margin:0 0 8px;letter-spacing:-.01em}
+h1 em{font-style:normal;color:var(--green)}
+p.lead{color:var(--muted);margin:0 0 32px;max-width:560px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+a.card{display:block;text-decoration:none;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;transition:border-color .15s,transform .15s}
+a.card:hover{border-color:var(--green);transform:translateY(-2px)}
+.tag{display:inline-block;font:600 11px Inter;text-transform:uppercase;letter-spacing:.05em;color:var(--green);background:var(--green-soft);padding:3px 8px;border-radius:999px}
+a.card h2{font-family:Fraunces,Georgia,serif;font-size:21px;margin:12px 0 6px}
+a.card p{margin:0;color:var(--muted);font-size:14px}
+footer{margin-top:48px;color:var(--muted);font-size:13px}
+footer a{color:var(--green)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Lynn's <em>projects</em></h1>
+  <p class="lead">Working tools built from coursework: calculators, models and references you can use directly in the browser.</p>
+  <div class="cards">
+    <a class="card" href="cow-ration/">
+      <span class="tag">Ruminant nutrition</span>
+      <h2>Dairy cow ration calculator</h2>
+      <p>Intake, energy, protein and minerals for a dairy cow, balanced under the four feeding rules, with the daily ration in kg. Excel version included.</p>
+    </a>
+  </div>
+  <footer>Study notes and flashcards: <a href="https://study.lynnhamad.com">study.lynnhamad.com</a></footer>
+</div>
+</body>
+</html>

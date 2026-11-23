@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dairy Ration Calculator</title>
+<meta name="description" content="Formulate a balanced daily ration for a dairy cow: intake, energy, protein, minerals and the four feeding rules, in kg.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f1ea; --panel:#fffdf8; --ink:#1d2a22; --muted:#66706a; --line:#e2ddd1;
+  --green:#2f6b4f; --green-2:#3f8a66; --green-soft:#e3efe7; --hay:#c99a3b; --hay-soft:#f6ecd6;
+  --red:#b6452c; --red-soft:#f8e2dc; --amber:#b98418; --amber-soft:#f8eed4; --blue:#2c5d8a;
+  --forage:#7aa35a; --energy:#d9a441; --protein:#a2603a; --shadow:0 1px 2px rgba(30,40,30,.06),0 8px 24px rgba(30,40,30,.06);
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#141a16; --panel:#1b231e; --ink:#e7ece8; --muted:#9aa59e; --line:#2c3730;
+  --green:#6fbf93; --green-2:#87d0a8; --green-soft:#21362b; --hay:#e0b45a; --hay-soft:#3a3120;
+  --red:#ef8a72; --red-soft:#3d241e; --amber:#e6b54f; --amber-soft:#3a3018; --blue:#86b5e0;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+}}
+:root[data-theme="dark"]{
+  --bg:#141a16; --panel:#1b231e; --ink:#e7ece8; --muted:#9aa59e; --line:#2c3730;
+  --green:#6fbf93; --green-2:#87d0a8; --green-soft:#21362b; --hay:#e0b45a; --hay-soft:#3a3120;
+  --red:#ef8a72; --red-soft:#3d241e; --amber:#e6b54f; --amber-soft:#3a3018; --blue:#86b5e0;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1320px;margin:0 auto;padding:24px 16px 60px}
+header.top{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;margin-bottom:20px}
+h1{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:clamp(26px,4vw,38px);line-height:1.05;margin:0;letter-spacing:-.01em}
+h1 em{font-style:normal;color:var(--green)}
+.sub{color:var(--muted);margin:6px 0 0;max-width:640px}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 12px;border-radius:10px;font:600 13px Inter,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--green)}
+.btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+.grid{display:grid;grid-template-columns:400px 1fr;gap:20px;align-items:start}
+.grid>*{min-width:0}
+@media (max-width:980px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:18px}
+.card + .card{margin-top:16px}
+.card h2{font-family:Fraunces,Georgia,serif;font-size:19px;font-weight:600;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+.card h2 .n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--green-soft);color:var(--green);font:700 12px Inter}
+.controls{position:sticky;top:12px}
+@media (max-width:980px){.controls{position:static}}
+.field{display:grid;grid-template-columns:1fr 92px;gap:4px 10px;align-items:center;margin-bottom:10px}
+.field label{font-weight:500}
+.field .hint{grid-column:1/-1;color:var(--muted);font-size:12px;margin-top:-2px}
+.field input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--green)}
+input[type=number],select,input[type=text]{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:6px 8px;font:500 14px Inter,sans-serif}
+input[type=number]{text-align:right;font-family:"JetBrains Mono",monospace;font-size:13px}
+input:focus,select:focus{outline:2px solid var(--green-2);outline-offset:1px}
+.seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px;margin-bottom:10px}
+.seg button{flex:1;border:0;background:transparent;color:var(--muted);padding:7px 6px;border-radius:7px;font:600 13px Inter;cursor:pointer}
+.seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.mode-help{font-size:12.5px;color:var(--muted);margin:-2px 0 12px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+details.more{margin-top:6px}
+details.more summary{cursor:pointer;color:var(--green);font-weight:600;font-size:13px;margin-bottom:8px}
+.group{border-top:1px dashed var(--line);padding-top:10px;margin-top:10px}
+.group-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.group-h b{display:flex;align-items:center;gap:8px}
+.dot{width:10px;height:10px;border-radius:3px;display:inline-block}
+.feed-row{display:grid;grid-template-columns:1fr 64px 28px;gap:6px;margin-bottom:6px}
+.feed-row button,.add{border:1px solid var(--line);background:var(--bg);color:var(--muted);border-radius:8px;cursor:pointer;font:600 14px Inter}
+.feed-row button:hover{color:var(--red);border-color:var(--red)}
+.add{padding:5px 10px;font-size:12.5px}
+.add:hover{color:var(--green);border-color:var(--green)}
+/* results */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+@media (max-width:640px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:var(--shadow)}
+.kpi .l{color:var(--muted);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.kpi .v{font:600 26px/1.15 Fraunces,Georgia,serif;margin-top:4px}
+.kpi .v small{font:500 13px Inter;color:var(--muted);margin-left:3px}
+.kpi .s{font-size:12px;color:var(--muted);margin-top:2px}
+.split{display:flex;height:34px;border-radius:10px;overflow:hidden;margin:6px 0 8px;border:1px solid var(--line)}
+.split div{display:grid;place-items:center;color:#fff;font:600 12px Inter;white-space:nowrap;overflow:hidden;transition:flex-basis .25s}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:12.5px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:8px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600}
+th:first-child,td:first-child{text-align:left}
+td.num{font-family:"JetBrains Mono",monospace;font-size:13px}
+td.big{font-weight:700}
+tfoot td{font-weight:700;border-bottom:0;border-top:2px solid var(--ink)}
+.tbl-wrap{overflow-x:auto;margin:0 -4px;padding:0 4px}
+.feedname{display:flex;align-items:center;gap:8px;white-space:normal;min-width:180px}
+.tag{font-size:10.5px;font-weight:700;padding:2px 6px;border-radius:6px;text-transform:uppercase;letter-spacing:.03em}
+.ok{color:var(--green)} .warn{color:var(--amber)} .fail{color:var(--red)}
+.pill{display:inline-block;padding:3px 9px;border-radius:999px;font:700 11.5px Inter;letter-spacing:.03em}
+.pill.ok{background:var(--green-soft)} .pill.warn{background:var(--amber-soft)} .pill.fail{background:var(--red-soft)}
+.bars .b{display:grid;grid-template-columns:200px 1fr 150px 70px;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.bars .b:last-child{border-bottom:0}
+@media (max-width:640px){.bars .b{grid-template-columns:1fr 70px}.bars .track{grid-column:1/-1;order:3}.bars .nums{grid-column:1/-1;order:4;text-align:left}}
+.bars .name{font-weight:600}
+.track{position:relative;height:12px;background:var(--bg);border-radius:6px;border:1px solid var(--line)}
+.track .fill{position:absolute;left:0;top:0;bottom:0;border-radius:6px}
+.track .need{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);left:66.66%}
+.nums{font-family:"JetBrains Mono",monospace;font-size:12.5px;color:var(--muted);text-align:right}
+.rules{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:640px){.rules{grid-template-columns:1fr}}
+.rule{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;grid-template-columns:30px 1fr;gap:10px;background:var(--bg)}
+.rule .ic{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 14px Inter}
+.rule .ic.ok{background:var(--green-soft)} .rule .ic.warn{background:var(--amber-soft)} .rule .ic.fail{background:var(--red-soft)}
+.rule b{display:block;margin-bottom:2px}
+.rule p{margin:0;color:var(--muted);font-size:13px}
+.tips{margin:0;padding:0;list-style:none}
+.tips li{padding:9px 12px;border-left:3px solid var(--hay);background:var(--hay-soft);border-radius:0 10px 10px 0;margin-bottom:8px}
+.note{font-size:12.5px;color:var(--muted)}
+.breakdown td,.breakdown th{font-size:12.5px;padding:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.two>*{min-width:0}
+.breakdown td:first-child{white-space:normal}
+@media (max-width:760px){.two{grid-template-columns:1fr}}
+.lib-search{margin-bottom:10px}
+.lib td input{width:70px;padding:3px 6px}
+.lib{font-size:12.5px}
+.lib-scroll{max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.lib th{position:sticky;top:0;background:var(--panel);z-index:1}
+footer{margin-top:28px;color:var(--muted);font-size:12.5px;text-align:center}
+@media print{.controls,.top-actions,#libCard{display:none}.grid{grid-template-columns:1fr}.card,.kpi{box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Dairy cow <em>ration</em> calculator</h1>
+      <p class="sub">Set the cow and the feeds you have. The calculator works out intake, energy, protein and minerals, balances forage and concentrate under the four rules, and gives the daily ration in kg.</p>
+    </div>
+    <div class="top-actions">
+      <button class="btn" id="resetBtn" type="button">Reset to class example</button>
+      <button class="btn" id="csvBtn" type="button">Download ration (CSV)</button>
+      <a class="btn primary" href="cow-ration-calculator.xlsx" download>Excel version</a>
+      <button class="btn" id="themeBtn" type="button" aria-label="Toggle dark mode">◐</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- ============ CONTROLS ============ -->
+    <aside class="controls">
+      <div class="card">
+        <h2><span class="n">1</span>The cow</h2>
+        <div id="cowFields"></div>
+        <details class="more">
+          <summary>Estimate weight from heart girth</summary>
+          <div class="field"><label for="hg">Heart girth (cm)</label><input type="number" id="hg" value="190" step="1">
+            <div class="hint" id="hgOut"></div></div>
+        </details>
+        <details class="more">
+          <summary>More options</summary>
+          <div id="moreFields"></div>
+        </details>
+      </div>
+
+      <div class="card">
+        <h2><span class="n">2</span>Forage : concentrate</h2>
+        <div class="seg" id="modeSeg">
+          <button type="button" data-mode="auto">Auto</button>
+          <button type="button" data-mode="fixed">Fixed</button>
+          <button type="button" data-mode="manual">Manual</button>
+        </div>
+        <p class="mode-help" id="modeHelp"></p>
+        <div id="ratioFields"></div>
+      </div>
+
+      <div class="card">
+        <h2><span class="n">3</span>Feeds and parts</h2>
+        <p class="note" style="margin-top:-6px">Parts are relative inside each group (class example: alfalfa 4, corn silage 3, straw 1).</p>
+        <div id="groups"></div>
+      </div>
+    </aside>
+
+    <!-- ============ RESULTS ============ -->
+    <main>
+      <div class="kpis" id="kpis"></div>
+
+      <div class="card">
+        <h2>Daily ration per cow</h2>
+        <div class="split" id="split"></div>
+        <div class="legend" id="splitLegend"></div>
+        <div class="tbl-wrap" style="margin-top:12px">
+          <table id="rationTbl"></table>
+        </div>
+        <p class="note" id="herdNote"></p>
+      </div>
+
+      <div class="card">
+        <h2>Requirements vs ration</h2>
+        <div class="bars" id="bars"></div>
+        <p class="note">The black tick marks 100% of the requirement. Under 95% is short; above the tolerance is excess.</p>
+      </div>
+
+      <div class="card">
+        <h2>The four rules</h2>
+        <div class="rules" id="rules"></div>
+      </div>
+
+      <div class="card" id="tipsCard">
+        <h2>What to adjust</h2>
+        <ul class="tips" id="tips"></ul>
+      </div>
+
+      <div class="card">
+        <h2>How the requirements were built</h2>
+        <div class="two">
+          <div>
+            <h3 class="note" style="text-transform:uppercase;letter-spacing:.05em;font-weight:700;margin:0 0 6px">Intake (INRA capacity)</h3>
+            <table class="breakdown" id="inraTbl"></table>
+          </div>
+          <div>
+            <h3 class="note" style="text-transform:uppercase;letter-spacing:.05em;font-weight:700;margin:0 0 6px">Needs by source</h3>
+            <div class="tbl-wrap"><table class="breakdown" id="reqTbl"></table></div>
+          </div>
+        </div>
+        <p class="note" id="reqNote"></p>
+      </div>
+
+      <div class="card" id="libCard">
+        <h2>Feed library</h2>
+        <p class="note" style="margin-top:-6px">Tables A-9, A-10 and A-11. Concentrate DM% is not printed in the course tables: those values are assumptions (marked *), edit them to match your feed analysis.</p>
+        <input type="text" class="lib-search" id="libSearch" placeholder="Search feeds">
+        <div class="lib-scroll"><table class="lib" id="libTbl"></table></div>
+      </div>
+    </main>
+  </div>
+  <footer>Based on <i>Nutrition des Ruminants</i> (Prof. Chadi Hosri, Université Libanaise): INRA 2007 intake, ICAR 2013 protein, tables A-3, A-6, A-9, A-10, A-11. Mineral additive compositions are standard values.</footer>
+</div>
+
+<script>
+const DATA = /*DATA*/;
+</script>
+<script>
+/*ENGINE*/
+</script>
+<script>
+(function(){
+"use strict";
+const E = window.RationEngine, D = E.prepare(DATA);
+const DEF = JSON.parse(JSON.stringify(DATA.DEFAULTS));
+let S = load() || clone(DEF);
+const $ = id => document.getElementById(id);
+function clone(o){return JSON.parse(JSON.stringify(o))}
+function load(){
+  try{ if(location.hash.length>2) return Object.assign(clone(DEF), JSON.parse(decodeURIComponent(atob(location.hash.slice(1))))); }catch(e){}
+  try{ const s=localStorage.getItem("cowRationState"); if(s) return Object.assign(clone(DEF), JSON.parse(s)); }catch(e){}
+  return null;
+}
+function save(){
+  try{ localStorage.setItem("cowRationState", JSON.stringify(S)); }catch(e){}
+  try{ history.replaceState(null,"","#"+btoa(encodeURIComponent(JSON.stringify(S)))); }catch(e){}
+}
+const fmt = (x,d=1)=> (x==null||isNaN(x))? "-" : Number(x).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- field definitions ---------- */
+const cowDefs = [
+  {k:"bw",label:"Body weight",unit:"kg",min:300,max:850,step:5},
+  {k:"milk",label:"Milk yield",unit:"kg/day",min:0,max:60,step:0.5,hint:"0 = dry cow"},
+  {k:"fat",label:"Milk fat",unit:"%",min:3,max:5.5,step:0.1},
+  {k:"bcs",label:"Body condition score",unit:"",min:0.5,max:5,step:0.25,hint:"1 thin, 3 ideal, 5 fat"},
+  {k:"lactWeek",label:"Week of lactation",unit:"",min:1,max:44,step:1},
+  {k:"gestWeek",label:"Week of gestation",unit:"",min:0,max:42,step:1,hint:"0 if not pregnant"},
+];
+const moreDefs = [
+  {k:"lactNo",label:"Lactation number",type:"select",opts:[[1,"1st (primiparous, +20% maintenance)"],[2,"2nd (+10% maintenance)"],[3,"3rd or more"]]},
+  {k:"age",label:"Age (months)",min:18,max:120,step:1},
+  {k:"bwChange",label:"Body weight change (kg/day)",min:-1.5,max:1.5,step:0.05,hint:"negative = losing weight (early lactation)"},
+  {k:"dmiOverride",label:"DMI override (kg DM)",min:0,max:35,step:0.1,hint:"leave empty to use the INRA capacity",nullable:true,noslider:true},
+  {k:"neSource",label:"Feed energy (NEL) from",type:"select",opts:[["table","Table value (Mcal/lb x 2.2046)"],["formula","Course formula from TDN"]]},
+  {k:"saltPct",label:"Salt (% of DMI)",min:0,max:1.5,step:0.05},
+  {k:"herd",label:"Number of cows",min:1,max:5000,step:1,noslider:true},
+];
+function fieldHTML(d){
+  const v = S[d.k];
+  if(d.type==="select") return `<div class="field"><label for="f_${d.k}">${d.label}</label><span></span>
+    <select id="f_${d.k}" data-k="${d.k}" style="grid-column:1/-1">${d.opts.map(o=>`<option value="${o[0]}" ${String(o[0])===String(v)?"selected":""}>${o[1]}</option>`).join("")}</select></div>`;
+  return `<div class="field"><label for="f_${d.k}">${d.label}${d.unit?` <span class="note">(${d.unit})</span>`:""}</label>
+    <input type="number" id="f_${d.k}" data-k="${d.k}" value="${v==null?"":v}" step="${d.step}" ${d.nullable?'placeholder="auto"':""}>
+    ${d.noslider?"":`<input type="range" data-k="${d.k}" min="${d.min}" max="${d.max}" step="${d.step}" value="${v==null?d.min:v}" aria-label="${d.label}">`}
+    ${d.hint?`<div class="hint">${d.hint}</div>`:""}</div>`;
+}
+function bindFields(root, defs){
+  root.innerHTML = defs.map(fieldHTML).join("");
+  root.querySelectorAll("input,select").forEach(el=>{
+    el.addEventListener("input",()=>{
+      const k=el.dataset.k, d=defs.find(x=>x.k===k);
+      let v = el.value;
+      if(d.type==="select"){ S[k] = (k==="neSource")? v : +v; }
+      else if(v===""){ S[k] = d.nullable? null : S[k]; }
+      else S[k] = +v;
+      root.querySelectorAll(`[data-k="${k}"]`).forEach(o=>{ if(o!==el && o.type!=="select-one") o.value = S[k]==null?"":S[k]; });
+      update();
+    });
+  });
+}
+
+/* ---------- ratio / mode ---------- */
+const modeText = {
+  auto:"Keeps as much forage as possible (rule 4) and lets the concentrate cover what is missing: solves forage, energy and protein shares so energy and protein needs are met, within your forage limits.",
+  fixed:"You set the forage share (50/50 or 60/40). The protein concentrate is then balanced to meet the protein need exactly (Pearson square).",
+  manual:"The class method: you set the forage share and the concentrate is split exactly by your parts. Nothing is balanced for you."
+};
+function renderRatio(){
+  document.querySelectorAll("#modeSeg button").forEach(b=>b.classList.toggle("on", b.dataset.mode===S.mode));
+  $("modeHelp").textContent = modeText[S.mode];
+  const r=$("ratioFields");
+  if(S.mode==="auto"){
+    r.innerHTML = `<div class="row2">
+      <div class="field" style="grid-template-columns:1fr"><label for="fmin">Forage min %</label><input type="number" id="fmin" value="${S.forageMin}" min="50" max="100" step="1"></div>
+      <div class="field" style="grid-template-columns:1fr"><label for="fmax">Forage max %</label><input type="number" id="fmax" value="${S.forageMax}" min="50" max="100" step="1"></div></div>`;
+    $("fmin").oninput=e=>{S.forageMin=Math.max(0,Math.min(100,+e.target.value||0));update()};
+    $("fmax").oninput=e=>{S.forageMax=Math.max(0,Math.min(100,+e.target.value||0));update()};
+  } else {
+    r.innerHTML = `<div class="seg" id="fcSeg"><button type="button" data-f="50">50 / 50</button><button type="button" data-f="60">60 / 40</button><button type="button" data-f="70">70 / 30</button></div>
+      <div class="field"><label for="ffix">Forage share (% of DM)</label><input type="number" id="ffix" value="${S.forageFixed}" step="1">
+      <input type="range" id="ffixR" min="30" max="100" step="1" value="${S.forageFixed}" aria-label="Forage share"></div>`;
+    const set=v=>{S.forageFixed=v;$("ffix").value=v;$("ffixR").value=v;markFC();update()};
+    const markFC=()=>document.querySelectorAll("#fcSeg button").forEach(b=>b.classList.toggle("on",+b.dataset.f===+S.forageFixed));
+    document.querySelectorAll("#fcSeg button").forEach(b=>b.onclick=()=>set(+b.dataset.f));
+    $("ffix").oninput=e=>set(+e.target.value); $("ffixR").oninput=e=>set(+e.target.value); markFC();
+  }
+}
+document.querySelectorAll("#modeSeg button").forEach(b=>b.onclick=()=>{S.mode=b.dataset.mode;renderRatio();update()});
+
+/* ---------- feed groups ---------- */
+const groupsDef=[["forages","forage","Forage","var(--forage)"],["energy","energy","Energy concentrate","var(--energy)"],["protein","protein","Protein concentrate","var(--protein)"]];
+function renderGroups(){
+  $("groups").innerHTML = groupsDef.map(([key,g,label,color])=>{
+    const opts = D.FEEDS.filter(f=>f.group===g);
+    const rows = S[key].map(([name,parts],i)=>`<div class="feed-row">
+      <select data-g="${key}" data-i="${i}" data-t="name" aria-label="${label} feed">${opts.map(f=>`<option ${f.name===name?"selected":""}>${esc(f.name)}</option>`).join("")}</select>
+      <input type="number" min="0" step="0.5" value="${parts}" data-g="${key}" data-i="${i}" data-t="parts" aria-label="parts">
+      <button type="button" data-g="${key}" data-i="${i}" data-t="del" title="Remove">×</button></div>`).join("");
+    return `<div class="group"><div class="group-h"><b><span class="dot" style="background:${color}"></span>${label}</b>
+      <button type="button" class="add" data-g="${key}" data-t="add">+ add</button></div>${rows||'<p class="note">None selected.</p>'}</div>`;
+  }).join("");
+  $("groups").querySelectorAll("[data-t]").forEach(el=>{
+    const k=el.dataset.g, i=+el.dataset.i, t=el.dataset.t;
+    if(t==="name") el.onchange=()=>{S[k][i][0]=el.value;update()};
+    if(t==="parts") el.oninput=()=>{S[k][i][1]=+el.value||0;update()};
+    if(t==="del") el.onclick=()=>{S[k].splice(i,1);renderGroups();update()};
+    if(t==="add") el.onclick=()=>{
+      const g=groupsDef.find(x=>x[0]===k)[1]; const used=S[k].map(r=>r[0]);
+      const f=D.FEEDS.find(x=>x.group===g && !used.includes(x.name)); S[k].push([f.name,1]); renderGroups(); update();
+    };
+  });
+}
+
+/* ---------- results ---------- */
+const GCOL={forage:"var(--forage)",energy:"var(--energy)",protein:"var(--protein)"};
+const stTxt={ok:"OK",warn:"High",fail:"Low"};
+let last=null;
+function update(){
+  save();
+  const r = E.formulate(D, S); last=r;
+  const req=r.req, n=r.nutrients, byK=Object.fromEntries(n.map(x=>[x.key,x]));
+  const kpi=(l,v,u,s,cls="")=>`<div class="kpi"><div class="l">${l}</div><div class="v ${cls}">${v}<small>${u}</small></div><div class="s">${s}</div></div>`;
+  $("kpis").innerHTML =
+    kpi("Dry matter intake",fmt(req.dmi,1),"kg DM",req.dmiOverride?"your override":"INRA ingestion capacity")+
+    kpi("Net energy",fmt(byK.NEL.sup,1),"Mcal",`need ${fmt(byK.NEL.req,1)} Mcal · ${fmt(100*byK.NEL.ratio,0)}%`,byK.NEL.status)+
+    kpi("Crude protein",fmt(byK.CP.sup/1000,2),"kg",`need ${fmt(byK.CP.req/1000,2)} kg · ${fmt(100*byK.CP.ratio,0)}%`,byK.CP.status)+
+    kpi("Total to feed",fmt(r.totals.kgFed,1),"kg as fed",`${fmt(r.totals.kgDM,1)} kg DM incl. additives`);
+
+  const seg=[["Forage",r.f,"forage"],["Energy conc.",r.r,"energy"],["Protein conc.",r.q,"protein"]];
+  $("split").innerHTML = seg.map(([l,v,g])=>`<div style="flex-basis:${100*v}%;background:${GCOL[g]}">${v>0.08?`${l} ${fmt(100*v,0)}%`:""}</div>`).join("");
+  $("splitLegend").innerHTML = seg.map(([l,v,g])=>`<span><i class="dot" style="background:${GCOL[g]}"></i>${l}: ${fmt(100*v,1)}% of DM · ${fmt(v*req.dmi,2)} kg DM</span>`).join("")
+    + (r.notes.length?`<span class="warn">${esc(r.notes.join(" "))}</span>`:"");
+
+  const lines=r.lines.filter(l=>l.kgDM>0.0005);
+  $("rationTbl").innerHTML = `<thead><tr><th>Feed</th><th>kg DM</th><th>DM %</th><th>kg as fed</th><th>% of DMI</th><th>CP g</th><th>NEL Mcal</th></tr></thead><tbody>`+
+    lines.map(l=>`<tr><td><div class="feedname"><span class="dot" style="background:${GCOL[l.group]}"></span>${esc(l.feed.name)}${l.overMax?` <span class="tag" style="background:var(--red-soft);color:var(--red)">above max ${l.feed.max}%</span>`:""}</div></td>
+      <td class="num">${fmt(l.kgDM,2)}</td><td class="num">${fmt(l.feed.dm,0)}${l.feed.dm_assumed?"*":""}</td><td class="num big">${fmt(l.kgFed,2)}</td>
+      <td class="num">${fmt(l.pctDMI,1)}</td><td class="num">${fmt(l.cpG,0)}</td><td class="num">${fmt(l.ne,2)}</td></tr>`).join("")+
+    r.additives.filter(a=>a.kg>0.0005).map(a=>`<tr><td><div class="feedname"><span class="dot" style="background:var(--muted)"></span>${esc(a.name)} <span class="note">${esc(a.why)}</span></div></td>
+      <td class="num">${fmt(a.kg,3)}</td><td class="num"></td><td class="num big">${fmt(a.kg,3)}</td><td class="num">${fmt(100*a.kg/req.dmi,2)}</td><td></td><td></td></tr>`).join("")+
+    `<tr><td><div class="feedname"><span class="dot" style="background:var(--muted)"></span>Vitamin premix <span class="note">to supply A ${fmt(req.vitA,0)} and D ${fmt(req.vitD,0)} thousand IU</span></div></td><td colspan="6" class="note" style="text-align:right">dose per premix label</td></tr>`+
+    `</tbody><tfoot><tr><td>Total per cow per day</td><td class="num">${fmt(r.totals.kgDM,2)}</td><td></td><td class="num">${fmt(r.totals.kgFed,2)}</td><td></td><td class="num">${fmt(r.sup.CP,0)}</td><td class="num">${fmt(r.sup.NEL,2)}</td></tr></tfoot>`;
+  $("herdNote").innerHTML = (r.herd>1?`<b>Herd of ${r.herd}:</b> ${fmt(r.totals.kgFed*r.herd,0)} kg as fed per day, ${fmt(r.totals.kgFed*r.herd*30/1000,2)} t per 30 days. `:"")+
+    `kg as fed = kg DM ÷ DM%. * concentrate DM% is an assumption, edit it in the feed library.`;
+
+  $("bars").innerHTML = n.map(x=>{
+    const w=Math.min(150,100*x.ratio), col=x.status==="ok"?"var(--green)":x.status==="warn"?"var(--amber)":"var(--red)";
+    return `<div class="b"><div class="name">${x.label}</div>
+      <div class="track"><div class="fill" style="width:${w/1.5}%;background:${col}"></div><div class="need"></div></div>
+      <div class="nums">${fmt(x.sup,x.unit==="g"?0:1)} / ${fmt(x.req,x.unit==="g"?0:1)} ${x.unit}</div>
+      <div style="text-align:right"><span class="pill ${x.status}">${fmt(100*x.ratio,0)}% ${stTxt[x.status]}</span></div></div>`;
+  }).join("");
+
+  const ic={ok:"✓",warn:"!",fail:"✕"};
+  $("rules").innerHTML = r.rules.map(x=>`<div class="rule"><div class="ic ${x.status}">${ic[x.status]}</div><div><b>${x.id}. ${x.title}</b><p>${esc(x.detail)}</p></div></div>`).join("");
+
+  const tips=[...r.tips,...req.warn];
+  $("tips").innerHTML = tips.length? tips.map(t=>`<li>${esc(t)}</li>`).join("") : `<li style="border-color:var(--green);background:var(--green-soft)">The ration meets the needs and all four rules. Nothing to adjust.</li>`;
+
+  const I=req.inra;
+  $("inraTbl").innerHTML = `<tbody>
+    <tr><td>Format (body weight ${fmt(S.bw,0)} kg)</td><td class="num">${fmt(I.fmt,2)}</td></tr>
+    <tr><td>+ Milk potential (${fmt(S.milk,1)} kg)</td><td class="num">${fmt(I.milkPot,2)}</td></tr>
+    <tr><td>+ Reserves (BCS ${fmt(S.bcs,2)})</td><td class="num">${fmt(I.reserves,2)}</td></tr>
+    <tr><td>× Lactation (week ${S.lactWeek}, ${+S.lactNo===1?"primi":"multi"})</td><td class="num">${fmt(I.lact,3)}</td></tr>
+    <tr><td>× Gestation (week ${S.gestWeek})</td><td class="num">${fmt(I.gest,3)}</td></tr>
+    <tr><td>× Maturity (${S.age} months)</td><td class="num">${fmt(I.mat,3)}</td></tr></tbody>
+    <tfoot><tr><td>Ingestion capacity</td><td class="num">${fmt(I.dmi,2)} kg</td></tr></tfoot>`;
+  const rowR=(l,o,u,d)=>`<tr><td>${l} <span class="note">${u}</span></td><td class="num">${fmt(o.maint,d)}</td><td class="num">${fmt(o.preg,d)}</td><td class="num">${fmt(o.milk,d)}</td><td class="num">${fmt(o.bwc,d)}</td><td class="num big">${fmt(o.total,d)}</td></tr>`;
+  $("reqTbl").innerHTML = `<thead><tr><th>Nutrient</th><th>Maint.</th><th>Gest.</th><th>Milk</th><th>BW chg</th><th>Total</th></tr></thead><tbody>`+
+    rowR("NEL",req.NEL,"Mcal",2)+rowR("CP",req.CP,"g",0)+rowR("RDP",req.RDP,"g",0)+rowR("UDP",req.UDP,"g",0)+rowR("TDN",req.TDN,"kg",2)+rowR("Ca",req.Ca,"g",0)+rowR("P",req.P,"g",0)+`</tbody>`;
+  $("reqNote").textContent = `Growth allowance on maintenance: ×${req.gf}. ICAR pregnancy band: ${req.pregBand||"none"} (month ${fmt(req.gestMonth,1)}). `+
+    `Ration targets per kg DM: ${fmt(r.eT,2)} Mcal NEL and ${fmt(r.cT/10,1)}% CP. Fat in ration: ${fmt(r.fatPct,1)}% of DM.`;
+}
+
+/* ---------- feed library ---------- */
+function renderLib(){
+  const q=($("libSearch").value||"").toLowerCase();
+  const cols=[["dm","DM %"],["cp","CP"],["uip","UIP"],["ndf","NDF"],["tdn","TDN"],["nel","NEL/lb"],["fat","Fat"],["ca","Ca"],["p","P"],["max","Max %DMI"]];
+  $("libTbl").innerHTML = `<thead><tr><th>Feed</th><th>Group</th>${cols.map(c=>`<th>${c[1]}</th>`).join("")}</tr></thead><tbody>`+
+    D.FEEDS.filter(f=>f.name.toLowerCase().includes(q)).map(f=>`<tr><td>${esc(f.name)}</td><td>${f.group}</td>`+
+      cols.map(([k])=>k==="dm"?`<td><input type="number" value="${f.dm}" data-feed="${esc(f.name)}" step="1" min="1" max="100">${f.dm_assumed?"*":""}</td>`:`<td class="num">${f[k]==null?"-":f[k]}</td>`).join("")+`</tr>`).join("")+`</tbody>`;
+  $("libTbl").querySelectorAll("input").forEach(el=>el.oninput=()=>{
+    const v=+el.value; if(v>0&&v<=100){ D.FEED_INDEX[el.dataset.feed].dm=v; S.dmEdits=S.dmEdits||{}; S.dmEdits[el.dataset.feed]=v; update(); }
+  });
+}
+$("libSearch").oninput=renderLib;
+
+/* ---------- misc ---------- */
+$("hg").oninput=()=>{ const cm=+$("hg").value; $("hgOut").innerHTML = cm>0? `≈ <b>${fmt(E.heartGirthToKg(D,cm),0)} kg</b> <button type="button" class="add" id="useHg">use</button>`:""; const u=$("useHg"); if(u) u.onclick=()=>{S.bw=Math.round(E.heartGirthToKg(D,cm));renderAll()}; };
+$("resetBtn").onclick=()=>{ S=clone(DEF); D.FEEDS.forEach(f=>{ const o=DATA.FEEDS.find(x=>x.name===f.name); f.dm=o.dm; }); renderAll(); };
+$("csvBtn").onclick=()=>{
+  if(!last) return; const r=last;
+  const rows=[["Feed","Group","kg DM","DM %","kg as fed","% of DMI","CP g","NEL Mcal"]];
+  r.lines.filter(l=>l.kgDM>0.0005).forEach(l=>rows.push([l.feed.name,l.group,l.kgDM.toFixed(3),l.feed.dm,l.kgFed.toFixed(3),l.pctDMI.toFixed(1),l.cpG.toFixed(0),l.ne.toFixed(2)]));
+  r.additives.filter(a=>a.kg>0.0005).forEach(a=>rows.push([a.name,"additive",a.kg.toFixed(3),"",a.kg.toFixed(3),(100*a.kg/r.req.dmi).toFixed(2),"",""]));
+  rows.push(["TOTAL","",r.totals.kgDM.toFixed(3),"",r.totals.kgFed.toFixed(3),"",r.sup.CP.toFixed(0),r.sup.NEL.toFixed(2)]);
+  rows.push([]); rows.push(["Nutrient","Required","Supplied","% of need"]);
+  r.nutrients.forEach(x=>rows.push([x.label+" ("+x.unit+")",x.req.toFixed(1),x.sup.toFixed(1),(100*x.ratio).toFixed(0)]));
+  const csv=rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(",")).join("\n");
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"})); a.download="cow-ration.csv"; a.click();
+};
+$("themeBtn").onclick=()=>{ const r=document.documentElement; const dark=r.dataset.theme? r.dataset.theme==="dark" : matchMedia("(prefers-color-scheme: dark)").matches; r.dataset.theme=dark?"light":"dark"; };
+
+function renderAll(){
+  if(S.dmEdits) Object.entries(S.dmEdits).forEach(([k,v])=>{ if(D.FEED_INDEX[k]) D.FEED_INDEX[k].dm=v; });
+  bindFields($("cowFields"),cowDefs); bindFields($("moreFields"),moreDefs);
+  renderRatio(); renderGroups(); renderLib(); $("hg").oninput(); update();
+}
+renderAll();
+})();
+</script>
+</body>
+</html>
