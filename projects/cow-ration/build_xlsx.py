@@ -138,8 +138,8 @@ fcol = lambda c: f"Feeds!${c}$2:${c}${NF}"
 ws_c.column_dimensions["A"].width = 2
 ws_c.column_dimensions["B"].width = 44
 ws_c.column_dimensions["C"].width = 36
-ws_c.column_dimensions["D"].width = 9
-ws_c.column_dimensions["E"].width = 3
+ws_c.column_dimensions["D"].width = 12
+ws_c.column_dimensions["E"].width = 12
 for c, w in zip("FGHIJKL", [34, 9, 12, 12, 9, 10, 3]):
     ws_c.column_dimensions[c].width = w
 
@@ -159,8 +159,8 @@ inputs = [
     (12, "Body weight change (kg/day, + gain, - loss)", D["bwChange"], "0.00"),
     (13, "DMI override (kg DM/day, blank = INRA)", None, "0.00"),
     (14, "Number of cows (herd)", D["herd"], "0"),
-    (16, "Mode (Auto / Fixed / Manual)", "Auto", None),
-    (17, "Forage % of DM (Fixed and Manual modes)", D["forageFixed"], "0"),
+    (16, "Mode (Auto / Fixed / Kg)", "Auto", None),
+    (17, "Forage % of DM (Fixed mode)", D["forageFixed"], "0"),
     (18, "Forage minimum % (Auto)", D["forageMin"], "0"),
     (19, "Forage maximum % (Auto)", D["forageMax"], "0"),
     (20, "NE source (Table / Formula)", "Table", None),
@@ -175,9 +175,9 @@ for row, lab, val, fmt in inputs:
     put(ws_c, f"C{row}", val, f_input, fill_in, fmt=fmt, border=box, align=Alignment(horizontal="center"))
 ws_c["C16"].comment = Comment("Auto: forage share as high as possible (rule 4) while meeting NEL and CP, within min/max.\n"
                               "Fixed: you set forage %, the protein concentrate is balanced to meet CP (Pearson square).\n"
-                              "Manual: you set forage %, concentrate split exactly by your parts (the class method).", "calc")
+                              "Kg: you type the kg DM of every feed in column E (the class method). Nothing is balanced for you.", "calc")
 ws_c["C13"].comment = Comment("Leave blank to use the INRA ingestion capacity (course p.18).", "calc")
-dv_mode = DataValidation(type="list", formula1='"Auto,Fixed,Manual"', allow_blank=False)
+dv_mode = DataValidation(type="list", formula1='"Auto,Fixed,Kg"', allow_blank=False)
 dv_ne = DataValidation(type="list", formula1='"Table,Formula"', allow_blank=False)
 dv_lact = DataValidation(type="list", formula1='"1,2,3"', allow_blank=False)
 for dv, ref in [(dv_mode, "C16"), (dv_ne, "C20"), (dv_lact, "C9")]:
@@ -185,10 +185,12 @@ for dv, ref in [(dv_mode, "C16"), (dv_ne, "C20"), (dv_lact, "C9")]:
     dv.add(ref)
 
 # feed selection rows
-put(ws_c, "B23", "3. Feeds (choose from the list, then give parts)", f_bold, fill_sub)
+put(ws_c, "B23", "3. Feeds (% for Auto and Fixed, kg for Kg mode)", f_bold, fill_sub)
 put(ws_c, "C23", "", fill=fill_sub)
 put(ws_c, "D23", "", fill=fill_sub)
-header_row(ws_c, 24, 2, ["Group", "Feed", "Parts"])
+put(ws_c, "E23", "", fill=fill_sub)
+header_row(ws_c, 24, 2, ["Group", "Feed", "% of group", "kg DM"])
+ckg = {n: k for rows_ in data.CLASS_KG.values() for n, k in rows_}
 slots = [("Forage", 5, D["forages"]), ("Energy", 6, D["energy"]), ("Protein", 4, D["protein"])]
 SLOT_ROWS = []
 row = 25
@@ -197,16 +199,25 @@ for grp, n, defaults in slots:
     dv = DataValidation(type="list", formula1=f"=Feeds!$A${a}:$A${b}", allow_blank=True)
     ws_c.add_data_validation(dv)
     for k in range(n):
-        name, parts = defaults[k] if k < len(defaults) else (None, None)
+        name, pct_ = defaults[k] if k < len(defaults) else (None, None)
         put(ws_c, f"B{row}", grp + (" concentrate" if grp != "Forage" else ""), f_base, border=box)
         put(ws_c, f"C{row}", name, f_input, fill_in, border=box)
-        put(ws_c, f"D{row}", parts, f_input, fill_in, fmt="0.##", border=box, align=Alignment(horizontal="center"))
+        put(ws_c, f"D{row}", pct_, f_input, fill_in, fmt="0.0", border=box, align=Alignment(horizontal="center"))
+        put(ws_c, f"E{row}", ckg.get(name), f_input, fill_in, fmt="0.00", border=box, align=Alignment(horizontal="center"))
         dv.add(f"C{row}")
         SLOT_ROWS.append((grp, row))
         row += 1
 SLOT_END = row - 1
-put(ws_c, f"B{row + 1}", "Parts are relative within each group (e.g. alfalfa 4, corn silage 3, straw 1). "
-     "Example row values above = the class example.", f_note)
+r_ = 25
+for grp, n, _ in slots:
+    put(ws_c, f"B{row}", f"{grp} adds to", f_bold, fill_out, border=box)
+    put(ws_c, f"C{row}", f'=IF(SUM(D{r_}:D{r_ + n - 1})=0,"no feed in %",IF(ABS(SUM(D{r_}:D{r_ + n - 1})-100)<0.15,"ok","not 100%: scaled to 100% for you"))', f_note, fill_out, border=box)
+    put(ws_c, f"D{row}", f"=SUM(D{r_}:D{r_ + n - 1})", f_bold, fill_out, fmt="0.0", border=box, align=Alignment(horizontal="center"))
+    put(ws_c, f"E{row}", f"=SUM(E{r_}:E{r_ + n - 1})", f_bold, fill_out, fmt="0.00", border=box, align=Alignment(horizontal="center"))
+    r_ += n
+    row += 1
+put(ws_c, f"B{row}", "% = share of that group on a dry matter basis. The kg column is used only in Kg mode; shown here: the class ration (8 kg forage + 8 kg concentrate).", f_note)
+row -= 1
 put(ws_c, f"B{row + 3}", "Helper: heart girth (cm) -> body weight (Table A-3)", f_bold, fill_sub)
 put(ws_c, f"C{row + 3}", "", fill=fill_sub)
 HG_ROW = row + 4
@@ -306,7 +317,7 @@ vaR = calc("va", "Vitamin A (A-6 maintenance)", "=" + interp(bwlb, "a6M", 6), "1
 vdR = calc("vd", "Vitamin D (A-6 maintenance)", "=" + interp(bwlb, "a6M", 7), "1000 IU", fmt="0")
 
 # ---------------------------------------------------------------- Ration sheet (line items)
-RH = ["Group", "Feed", "Parts", "Valid", "Weight in group", "CP %DM", "NEL Mcal/kg DM", "DM %", "UIP %CP", "DIP %CP",
+RH = ["Group", "Feed", "Amount (% or kg)", "Valid", "Weight in group", "CP %DM", "NEL Mcal/kg DM", "DM %", "UIP %CP", "DIP %CP",
       "TDN %DM", "Fat %DM", "NDF %DM", "ADF %DM", "Ca %DM", "P %DM", "Max % DMI", "Starch", "Group share of DM",
       "kg DM", "kg as fed", "CP g", "NEL Mcal", "RDP g", "UDP g", "TDN kg", "Fat kg", "NDF kg", "ADF kg", "Ca g", "P g",
       "% of DMI", "Max check"]
@@ -322,7 +333,7 @@ for k, (grp, crow_) in enumerate(SLOT_ROWS):
     vals = {
         "A": grp,
         "B": f'=IF(Controller!$C${crow_}="","",Controller!$C${crow_})',
-        "C": f'=IF(B{rr}="",0,N(Controller!$D${crow_}))',
+        "C": f'=IF(B{rr}="",0,IF(Controller!$C$16="Kg",N(Controller!$E${crow_}),N(Controller!$D${crow_})))',
         "D": f'=IF(AND(B{rr}<>"",C{rr}>0),IF(ISNUMBER(MATCH(B{rr},{FEED_NAMES},0)),1,0),0)',
         "E": f'=IF(D{rr}=1,C{rr}/SUMIFS($C${R0}:$C${R0 + len(SLOT_ROWS) - 1},$A${R0}:$A${R0 + len(SLOT_ROWS) - 1},A{rr},$D${R0}:$D${R0 + len(SLOT_ROWS) - 1},1),0)',
         "F": "=" + look("D"), "G": "=" + look("T"), "H": "=" + look("C"), "I": "=" + look("E"),
@@ -330,11 +341,11 @@ for k, (grp, crow_) in enumerate(SLOT_ROWS):
         "N": "=" + look("H"), "O": "=" + look("P"), "P": "=" + look("Q"), "Q": "=" + look("R"),
         "R": f'=IF(D{rr}=1,INDEX({fcol("S")},MATCH($B{rr},{FEED_NAMES},0))&"","")',
         "S": f'=IF(A{rr}="Forage",Calc!$B$F_,IF(A{rr}="Energy",Calc!$B$R_,Calc!$B$Q_))',
-        "T": f"={CR['dmi']}*S{rr}*E{rr}",
+        "T": f"=Calc!$B$FED_*S{rr}*E{rr}",
         "U": f"=IF(H{rr}>0,T{rr}/(H{rr}/100),0)",
         "V": f"=T{rr}*F{rr}*10", "W": f"=T{rr}*G{rr}", "X": f"=V{rr}*J{rr}/100", "Y": f"=V{rr}*I{rr}/100",
         "Z": f"=T{rr}*K{rr}/100", "AA": f"=T{rr}*L{rr}/100", "AB": f"=T{rr}*M{rr}/100", "AC": f"=T{rr}*N{rr}/100",
-        "AD": f"=T{rr}*O{rr}*10", "AE": f"=T{rr}*P{rr}*10", "AF": f"=IF({CR['dmi']}>0,100*T{rr}/{CR['dmi']},0)",
+        "AD": f"=T{rr}*O{rr}*10", "AE": f"=T{rr}*P{rr}*10", "AF": f"=IF(Calc!$B$FED_>0,100*T{rr}/Calc!$B$FED_,0)",
         "AG": f'=IF(D{rr}=0,"",IF(AND(Q{rr}>0,AF{rr}>Q{rr}+0.000001),"OVER MAX","ok"))',
     }
     for col, v in vals.items():
@@ -349,11 +360,11 @@ ws_r.column_dimensions["A"].width = 9
 ws_r.freeze_panes = "C4"
 
 # ---------------------------------------------------------------- Calc: mixes and solving
-section("Feed group mixes (weighted by parts)")
+section("Feed group mixes (weighted by % or kg)")
 mixes = {}
 for grp in ("Forage", "Energy", "Protein"):
     g = grp[0]
-    mixes[g + "parts"] = calc(g + "parts", f"{grp}: total valid parts", f'=SUMIFS({rng("C")},{rng("A")},"{grp}",{rng("D")},1)', fmt="0.00")
+    mixes[g + "parts"] = calc(g + "parts", f"{grp}: total amount (% or kg)", f'=SUMIFS({rng("C")},{rng("A")},"{grp}",{rng("D")},1)', fmt="0.00")
     mixes[g + "cp"] = calc(g + "cp", f"{grp} mix: CP", f'=SUMPRODUCT(({rng("A")}="{grp}")*{rng("E")}*{rng("F")})*10', "g/kg DM", fmt="0.0")
     mixes[g + "ne"] = calc(g + "ne", f"{grp} mix: NEL", f'=SUMPRODUCT(({rng("A")}="{grp}")*{rng("E")}*{rng("G")})', "Mcal/kg DM")
     mixes[g + "has"] = calc(g + "has", f"{grp}: present?", f"=IF({mixes[g + 'parts']}>0,1,0)", "1/0", fmt="0")
@@ -362,6 +373,8 @@ Fcp, Ecp, Pcp, Fne, Ene, Pne = (mixes[k] for k in ("Fcp", "Ecp", "Pcp", "Fne", "
 
 section("Solving the forage / energy / protein shares")
 mode = calc("mode", "Mode", f"={I(16)}", fmt="@")
+kgTot = calc("kgTot", "Total entered (kg DM in Kg mode)", f"={mixes['Fparts']}+{mixes['Eparts']}+{mixes['Pparts']}", fmt="0.00")
+fed = calc("fed", "DRY MATTER OFFERED", f'=IF({mode}="Kg",{kgTot},{dmi})', "kg DM", "Kg mode: what you typed. Otherwise: the intake capacity", fmt="0.00", bold=True)
 cT = calc("cT", "Target CP density = CP need / DMI", f"={cpR}/{dmi}", "g/kg DM", fmt="0.0")
 eT = calc("eT", "Target NEL density = NEL need / DMI", f"={nelR}/{dmi}", "Mcal/kg DM")
 a1 = calc("a1", "a1 = CPf - CPe", f"={Fcp}-{Ecp}")
@@ -377,15 +390,17 @@ solved = calc("solvedF", "Exact forage share meeting both CP and NEL (Cramer's r
               f"=IF(AND({Eh}=1,{Ph}=1,ABS({det})>0.000000001),({c1}*{b2}-{b1}*{c2})/{det},IF(AND({Eh}=1,ABS({a2})>0.000000001),({eT}-{Ene})/{a2},{fmax}))",
               note="f + q + r = 1; f*CPf + q*CPp + r*CPe = CPtarget; same for NEL")
 fraw = calc("fraw", "Forage share before edge cases",
-            f'=IF({Fh}=0,0,IF({mode}="Auto",MIN(MAX({solved},{fmin}),{fmax}),{I(17)}/100))')
+            f'=IF({Fh}=0,0,IF({mode}="Auto",MIN(MAX({solved},{fmin}),{fmax}),IF({mode}="Kg",{mixes["Fparts"]}/{kgTot},{I(17)}/100)))')
 fS = calc("f", "FORAGE share of DM (f)", f"=MIN(MAX(IF(AND({Eh}=0,{Ph}=0),IF({Fh}=1,1,0),{fraw}),0),1)", fmt="0.0%", bold=True)
 qP = calc("qP", "Protein share by Pearson square (meets CP)",
           f"=IF({Ph}=0,0,IF({Eh}=0,1-{fS},IF(ABS({Pcp}-{Ecp})<0.000000001,0,MIN(MAX(({cT}-IF({Fh}=1,{fS}*{Fcp},0)-(1-{fS})*{Ecp})/({Pcp}-{Ecp}),0),1-{fS}))))")
-qM = calc("qM", "Protein share by parts (Manual)", f"=IF({mixes['Eparts']}+{mixes['Pparts']}>0,(1-{fS})*{mixes['Pparts']}/({mixes['Eparts']}+{mixes['Pparts']}),0)")
-qS = calc("q", "PROTEIN concentrate share of DM (q)", f'=IF({Eh}=0,IF({Ph}=1,1-{fS},0),IF({mode}="Manual",{qM},{qP}))', fmt="0.0%", bold=True)
+qM = calc("qM", "Protein share from kg entered (Kg mode)", f"=IF({kgTot}>0,{mixes['Pparts']}/{kgTot},0)")
+qS = calc("q", "PROTEIN concentrate share of DM (q)", f'=IF({Eh}=0,IF({Ph}=1,1-{fS},0),IF({mode}="Kg",{qM},{qP}))', fmt="0.0%", bold=True)
 rS = calc("r", "ENERGY concentrate share of DM (r)", f"=IF({Eh}=0,0,1-{fS}-{qS})", fmt="0.0%", bold=True)
 for rr in lines:
     ws_r[f"S{rr}"].value = ws_r[f"S{rr}"].value.replace("Calc!$B$F_", CR["f"]).replace("Calc!$B$R_", CR["r"]).replace("Calc!$B$Q_", CR["q"])
+    for c_ in ("T", "AF"):
+        ws_r[f"{c_}{rr}"].value = ws_r[f"{c_}{rr}"].value.replace("Calc!$B$FED_", CR["fed"])
 
 section("Supply from the ration")
 S = {}
@@ -404,7 +419,7 @@ pdef = calc("pdef", "P gap", f"=MAX(0,{pR}-{S['p']})", "g", fmt="0")
 dcp = calc("dcp", f"{M['dcp']['name']} (P {M['dcp']['p']}%, Ca {M['dcp']['ca']}%)", f"={pdef}/{M['dcp']['p'] * 10}", "kg", fmt="0.000")
 cadef = calc("cadef", "Ca gap after DCP", f"=MAX(0,{caR}-({S['ca']}+{dcp}*{M['dcp']['ca'] * 10}))", "g", fmt="0")
 lime = calc("lime", f"{M['lime']['name']} (Ca {M['lime']['ca']}%)", f"={cadef}/{M['lime']['ca'] * 10}", "kg", fmt="0.000")
-salt = calc("salt", "Salt", f"={dmi}*{I(21)}/100", "kg", fmt="0.000")
+salt = calc("salt", "Salt", f"={fed}*{I(21)}/100", "kg", fmt="0.000")
 caT = calc("caT", "Calcium total incl. additives", f"={S['ca']}+{dcp}*{M['dcp']['ca'] * 10}+{lime}*{M['lime']['ca'] * 10}", "g", fmt="0")
 pT = calc("pT", "Phosphorus total incl. additives", f"={S['p']}+{dcp}*{M['dcp']['p'] * 10}", "g", fmt="0")
 
@@ -420,7 +435,7 @@ put(ws_c, "F3", "4. Requirements vs ration (per cow per day)", f_bold, fill_sub)
 for c in "GHIJK":
     put(ws_c, f"{c}3", "", fill=fill_sub)
 header_row(ws_c, 4, 6, ["Nutrient", "Unit", "Required", "Supplied", "% of need", "Status"])
-nut = [("Dry matter intake", "kg DM", dmi, S["dm"], None),
+nut = [("Dry matter (need = intake capacity)", "kg DM", dmi, S["dm"], None),
        ("Net energy of lactation (NEL)", "Mcal", nelR, S["nel"], 1.10),
        ("Crude protein (CP)", "g", cpR, S["cp"], 1.15),
        ("Rumen degradable protein (RDP)", "g", rdpR, S["rdp"], 1.25),
@@ -436,7 +451,7 @@ for i, (lab, unit, rq, sp, hi) in enumerate(nut):
     put(ws_c, f"I{rr}", f"=Calc!{sp}", f_link, fill_out, fmt="0.00" if unit in ("kg DM", "kg", "Mcal") else "0", border=box)
     put(ws_c, f"J{rr}", f"=IF(H{rr}>0,I{rr}/H{rr},0)", fmt="0%", border=box)
     st = '"OK"' if hi is None else f'IF(J{rr}<0.95,"LOW",IF(J{rr}>{hi},"HIGH","OK"))'
-    put(ws_c, f"K{rr}", f"={st}" if hi is not None else '=IF(ABS(J5-1)<0.001,"OK","CHECK")', f_bold, border=box, align=Alignment(horizontal="center"))
+    put(ws_c, f"K{rr}", f"={st}" if hi is not None else '=IF(J5>1.005,"HIGH",IF(J5<0.95,"CHECK","OK"))', f_bold, border=box, align=Alignment(horizontal="center"))
 put(ws_c, "F13", "Vitamin A (premix)", border=box); put(ws_c, "G13", "1000 IU", border=box)
 put(ws_c, "H13", f"={CR['va']}", f_link, fill_out, fmt="0", border=box); put(ws_c, "I13", "premix", border=box)
 put(ws_c, "F14", "Vitamin D (premix)", border=box); put(ws_c, "G14", "1000 IU", border=box)
@@ -483,7 +498,7 @@ for lab, ref, dmv in [(M["salt"]["name"], CR["salt"], M["salt"]["dm"]), (M["dcp"
     put(ws_c, f"G{rr}", "Additive", border=box)
     put(ws_c, f"H{rr}", f"={ref}", f_link, fmt="0.000", border=box)
     put(ws_c, f"I{rr}", f"={ref}/{dmv / 100}", f_bold, fmt="0.000", border=box)
-    put(ws_c, f"J{rr}", f"=IF({CR['dmi']}>0,{ref}/{CR['dmi']},0)", fmt="0.0%", border=box)
+    put(ws_c, f"J{rr}", f"=IF({CR['fed']}>0,{ref}/{CR['fed']},0)", fmt="0.0%", border=box)
     put(ws_c, f"K{rr}", f"=I{rr}*{I(14)}", fmt="0.0", border=box)
     rr += 1
 put(ws_c, f"F{rr}", "TOTAL", f_bold, fill_sub, border=box)
@@ -504,11 +519,144 @@ ws_r.conditional_formatting.add(f"AG{R0}:AG{RL}", CellIsRule(operator="equal", f
 ws_c.freeze_panes = "A4"
 ws_c.sheet_view.zoomScale = 90
 
+# ---------------------------------------------------------------- Scenarios sheet
+import json, pathlib, subprocess
+here = pathlib.Path(__file__).parent
+scen = json.loads(subprocess.run(["node", str(here / "scenarios_cli.cjs"), sys.executable], check=True,
+                                 capture_output=True, text=True, encoding="utf-8").stdout)
+ws_s = wb.create_sheet("Scenarios", 1)
+SR0, SN = 6, 26
+SRL = SR0 + SN - 1
+put(ws_s, "A1", "Three scenarios for this cow", f_title)
+put(ws_s, "A2", "Same cow, three different rations, in kg DM per day. Yellow cells can be edited; every check below is live against the cow on Controller.", f_note)
+put(ws_s, "A3", "New cow? Set it on projects.lynnhamad.com/cow-ration, press Copy for Excel, then paste on cell A6.", f_note)
+header_row(ws_s, 5, 1, ["Feed"] + [f"{d['id']}. {d['title']} (kg DM)" for d in data.SCENARIOS])
+ws_s.row_dimensions[5].height = 44
+names = [f["name"] for f in feeds if any(f["name"] in c for c in scen)]
+assert len(names) <= SN
+attrs = [("Group", "B"), ("DM %", "C"), ("CP", "D"), ("UIP", "E"), ("DIP", "F"), ("TDN", "K"), ("NEL /kg", "T"), ("Fat", "N"), ("Ca", "P"), ("P", "Q"), ("Max %", "R"), ("Starch", "S")]
+header_row(ws_s, 5, 6, [a for a, _ in attrs])
+dv_s = DataValidation(type="list", formula1=f"={FEED_NAMES}", allow_blank=True)
+ws_s.add_data_validation(dv_s)
+dv_s.add(f"A{SR0}:A{SRL}")
+for i in range(SN):
+    rr = SR0 + i
+    nm = names[i] if i < len(names) else None
+    put(ws_s, f"A{rr}", nm, f_input, fill_in, border=box)
+    for k, c_ in enumerate("BCD"):
+        put(ws_s, f"{c_}{rr}", scen[k].get(nm) if nm else None, f_input, fill_in, fmt="0.00", border=box)
+    for k, (a, fc) in enumerate(attrs):
+        txt = a in ("Group", "Starch")
+        look_ = f'INDEX({fcol(fc)},MATCH($A{rr},{FEED_NAMES},0))'
+        put(ws_s, f"{L(6 + k)}{rr}", f'=IF($A{rr}="","",{look_}&"")' if txt else f'=IF($A{rr}="",0,N({look_}))', f_note, fmt=None if txt else "0.00")
+SC = {a: f"${L(6 + k)}${SR0}:${L(6 + k)}${SRL}" for k, (a, _) in enumerate(attrs)}
+r_ = SRL + 2
+header_row(ws_s, r_, 1, ["Per cow per day"] + [d["id"] for d in data.SCENARIOS] + ["Need"])
+SRES = {}
+
+
+def srow(key, label, fn, need=None, fmt="0.00", bold=False):
+    global r_
+    r_ += 1
+    SRES[key] = r_
+    put(ws_s, f"A{r_}", label, f_bold if bold else f_base, border=box)
+    for c_ in "BCD":
+        put(ws_s, f"{c_}{r_}", fn(c_, f"{c_}${SR0}:{c_}${SRL}"), f_bold if bold else f_base, fmt=fmt, border=box)
+    put(ws_s, f"E{r_}", need, f_link, fmt=fmt, border=box)
+
+
+def nrow(key, label, fn, need, hi, fmt="0.00"):
+    srow(key, label, fn, f"={need}", fmt)
+    k = SRES[key]
+    srow(key + "_st", "   % of need, status", lambda c_, g: f'=TEXT({c_}{k}/$E{k},"0%")&IF({c_}{k}/$E{k}<0.95," LOW",IF({c_}{k}/$E{k}>{hi}," HIGH"," OK"))', None, None)
+
+
+nrow("dm", "Dry matter, kg (need = intake capacity)", lambda c_, g: f"=SUM({g})", CR["dmi"], 1.005)
+for c_ in "BCD":  # eating less than capacity is fine when the needs are met
+    k = SRES["dm"]
+    ws_s[f"{c_}{SRES['dm_st']}"].value = f'=TEXT({c_}{k}/$E{k},"0%")&IF({c_}{k}/$E{k}>1.005," TOO MUCH"," of capacity")'
+srow("fed", "As fed, kg", lambda c_, g: f"=SUMPRODUCT(({SC['DM %']}>0)*{g}/({SC['DM %']}+({SC['DM %']}=0))*100)", bold=True)
+nrow("nel", "Net energy NEL, Mcal", lambda c_, g: f"=SUMPRODUCT({g},{SC['NEL /kg']})", CR["nel"], 1.10)
+nrow("cp", "Crude protein, g", lambda c_, g: f"=SUMPRODUCT({g},{SC['CP']})*10", CR["cp"], 1.15, "0")
+nrow("rdp", "RDP, g", lambda c_, g: f"=SUMPRODUCT({g},{SC['CP']},{SC['DIP']})/10", CR["rdp"], 1.25, "0")
+nrow("udp", "UDP, g", lambda c_, g: f"=SUMPRODUCT({g},{SC['CP']},{SC['UIP']})/10", CR["udp"], 1.6, "0")
+nrow("tdn", "TDN, kg", lambda c_, g: f"=SUMPRODUCT({g},{SC['TDN']})/100", CR["tdn"], 1.10)
+srow("ca", "Calcium from feeds, g", lambda c_, g: f"=SUMPRODUCT({g},{SC['Ca']})*10", f"={CR['ca']}", "0")
+srow("p", "Phosphorus from feeds, g", lambda c_, g: f"=SUMPRODUCT({g},{SC['P']})*10", f"={CR['p']}", "0")
+srow("dcp", "Add dicalcium phosphate, kg", lambda c_, g: f"=MAX(0,$E{SRES['p']}-{c_}{SRES['p']})/{M['dcp']['p'] * 10}", fmt="0.000")
+srow("lime", "Add limestone, kg", lambda c_, g: f"=MAX(0,$E{SRES['ca']}-{c_}{SRES['ca']}-{c_}{SRES['dcp']}*{M['dcp']['ca'] * 10})/{M['lime']['ca'] * 10}", fmt="0.000")
+srow("salt", "Add salt, kg", lambda c_, g: f"={c_}{SRES['dm']}*{I(21)}/100", fmt="0.000")
+srow("f", "Rule 1 and 4: forage share", lambda c_, g: f'=IF({c_}{SRES["dm"]}>0,SUMPRODUCT(({SC["Group"]}="Forage")*{g})/{c_}{SRES["dm"]},0)', 0.5, "0.0%")
+srow("fat", "Rule 2: fat % of DM (max 5)", lambda c_, g: f"=IF({c_}{SRES['dm']}>0,SUMPRODUCT({g},{SC['Fat']})/{c_}{SRES['dm']},0)", 5)
+srow("st", "Rule 3: starch sources", lambda c_, g: f'=IF(AND(SUMPRODUCT(({SC["Starch"]}="F")*({g}>0.01))>0,SUMPRODUCT(({SC["Starch"]}="S")*({g}>0.01))>0),"fast + slow","CHECK")')
+srow("mx", "Feeds above their max % of DMI", lambda c_, g: f"=IF({c_}{SRES['dm']}>0,SUMPRODUCT(({SC['Max %']}>0)*({g}/{c_}{SRES['dm']}*100>{SC['Max %']}+0.000001)),0)", 0, "0")
+sg = f"B{SRL + 3}:D{r_}"
+for txt, fl in (("LOW", "FFC7CE"), ("TOO MUCH", "FFC7CE"), ("CHECK", "FFEB9C"), ("HIGH", "FFEB9C"), (" OK", "C6EFCE")):
+    ws_s.conditional_formatting.add(sg, FormulaRule(formula=[f'ISNUMBER(SEARCH("{txt}",B{SRL + 3}))'], fill=PatternFill("solid", bgColor=fl), stopIfTrue=True))
+for d in data.SCENARIOS:
+    r_ += 1
+    put(ws_s, f"A{r_ + 1}", f"{d['id']}. {d['title']}: {d['why']}", f_note)
+put(ws_s, f"A{r_ + 2}", "Straw is limited to 40% of DM (practical limit, not from the course).", f_note)
+ws_s.column_dimensions["A"].width = 44
+for c_ in "BCDE":
+    ws_s.column_dimensions[c_].width = 17
+for k in range(len(attrs)):
+    ws_s.column_dimensions[L(6 + k)].width = 9
+ws_s.freeze_panes = "B6"
+
+# ---------------------------------------------------------------- Energy fixed sheet (inverse problem)
+ws_e = wb.create_sheet("Energy fixed", 2)
+put(ws_e, "A1", "Energy fixed: what does this cow need?", f_title)
+put(ws_e, "A2", "Give the energy she receives. The sheet works backwards to the milk (or the weight change) it can pay for, then to all the other needs.", f_note)
+put(ws_e, "A4", "Energy fixed at (Mcal NEL/day), blank = what the Controller ration supplies")
+put(ws_e, "B4", None, f_input, fill_in, fmt="0.00", border=box)
+put(ws_e, "A5", "Energy used", f_bold)
+put(ws_e, "B5", f"=IF(N(B4)>0,B4,{CR['s_nel']})", f_bold, fmt="0.00", border=box)
+header_row(ws_e, 7, 1, ["", "Cow as entered", "Weight change as entered, solve for milk", "Milk as entered, solve for weight change"])
+ws_e.row_dimensions[7].height = 44
+put(ws_e, "A8", "Milk, kg/day", f_bold, border=box)
+put(ws_e, "B8", f"={CR['milk']}", fmt="0.0", border=box)
+put(ws_e, "C8", f"=MAX(0,(B5-{CR['nel_m']}-{CR['nel_p']}-{CR['nel_c']})/(" + interp(CR["fat"], "a6L", 2) + "*2.20462262))", f_bold, fmt="0.0", border=box)
+put(ws_e, "D8", f"={CR['milk']}", fmt="0.0", border=box)
+put(ws_e, "A9", "Body weight change, kg/day", f_bold, border=box)
+put(ws_e, "B9", f"={CR['dbw']}", fmt="0.00", border=box)
+put(ws_e, "C9", f"={CR['dbw']}", fmt="0.00", border=box)
+left_ = f"(B5-{CR['nel_m']}-{CR['nel_p']}-{CR['nel_l']})"
+put(ws_e, "D9", f"={left_}/(IF({left_}>=0,2.32,2.23)*2.20462262)", f_bold, fmt="0.00", border=box)
+
+
+def erow(r_, label, fn, fmt):
+    put(ws_e, f"A{r_}", label, border=box)
+    for c_ in "BCD":
+        put(ws_e, f"{c_}{r_}", "=" + fn(f"{c_}$8", f"{c_}$9"), fmt=fmt, border=box)
+
+
+lin = lambda key, tkey, col, unit: (lambda m_, w_: f"{CR[key + '_m']}+{CR[key + '_p']}+" + interp(CR["fat"], tkey, col) + f"*{m_}*{unit}")
+erow(10, "NEL need, Mcal (check: equals the energy used)", lambda m_, w_: lin("nel", "a6L", 2, "2.20462262")(m_, w_) + f"+IF({w_}>=0,2.32,2.23)*{w_}*2.20462262", "0.00")
+erow(11, "Crude protein, g", lambda m_, w_: lin("cp", "icarL", 7, "1")(m_, w_) + f"+320*{w_}", "0")
+erow(12, "RDP, g", lin("rdp", "icarL", 5, "1"), "0")
+erow(13, "UDP, g", lin("udp", "icarL", 6, "1"), "0")
+erow(14, "TDN, kg", lambda m_, w_: lin("tdn", "icarL", 2, "1")(m_, w_) + f"+IF({w_}>=0,2.26,2.17)*{w_}", "0.00")
+erow(15, "Calcium, g", lin("ca", "a6L", 4, "2.20462262"), "0")
+erow(16, "Phosphorus, g", lin("p", "a6L", 5, "2.20462262"), "0")
+erow(17, "Intake capacity, kg DM", lambda m_, w_: f"IF(AND(ISNUMBER({I(13)}),{I(13)}>0),{I(13)},({CR['fmt']}+" + interp(m_, "milk", 1) + f"+{CR['res']})*IF({m_}>0,IF({CR['lno']}=1," + interp(f"MAX(1,{CR['wk']})", "lact", 1) + "," + interp(f"MAX(1,{CR['wk']})", "lact", 2) + f"),1)*{CR['gest']}*{CR['mat']})", "0.00")
+put(ws_e, "A18", "Energy density needed, Mcal per kg DM", border=box)
+for c_ in "BCD":
+    put(ws_e, f"{c_}18", f"={c_}10/{c_}17", fmt="0.00", border=box)
+put(ws_e, "A19", "CP density needed, % of DM", border=box)
+for c_ in "BCD":
+    put(ws_e, f"{c_}19", f"={c_}11/{c_}17/1000", fmt="0.0%", border=box)
+put(ws_e, "A21", f'=IF(B5<{CR["nel_m"]}+{CR["nel_p"]}+{CR["nel_c"]},"This energy does not even cover maintenance: no milk can be paid for.","")', f_bold)
+put(ws_e, "A22", "Weight change: 1 kg gained costs 5.11 Mcal and 1 kg lost gives 4.92 Mcal (Table A-6).", f_note)
+ws_e.column_dimensions["A"].width = 66
+for c_ in "BCD":
+    ws_e.column_dimensions[c_].width = 22
+
 # ---------------------------------------------------------------- Method sheet
 ws_m.column_dimensions["A"].width = 120
 lines_m = [
     ("How this calculator works", f_title),
-    ("Edit the yellow cells on Controller (blue text). Feeds come from drop-down lists; parts are relative within each group.", f_base),
+    ("Edit the yellow cells on Controller (blue text). Feeds come from drop-down lists; enter the % of each feed inside its group, or the kg DM in Kg mode.", f_base),
     ("", f_base),
     ("1. Dry matter intake (DMI)", f_bold),
     ("INRA 2007 tableau 2.2 (course p.18): CI = (Format + Potentiel lait + Reserves) x Lactation x Gestation x Maturite. Values between table rows are linearly interpolated.", f_base),
@@ -519,12 +667,14 @@ lines_m = [
     ("4. Feed values: Tables A-9, A-10, A-11 (course p.22-23). NEL per kg DM = NEL per lb x 2.2046.", f_bold),
     ("Course formula NE = TDN x 0.01114 - 0.054 returns Mcal per lb (TDN 66 -> 0.68, matching the table's 0.68 Mcal/lb), not per kg. Set NE source = Formula to use it.", f_base),
     ("5. Formulation", f_bold),
-    ("DMI is split into forage (f), energy concentrate (r) and protein concentrate (q), f + q + r = 1. Inside each group, kg follow the parts you enter.", f_base),
+    ("DMI is split into forage (f), energy concentrate (r) and protein concentrate (q), f + q + r = 1. Inside each group, kg follow the percentages you enter.", f_base),
     ("Auto: solves f, q, r so that CP and NEL densities are met exactly (3 equations, Cramer's rule), then keeps f within your min/max (rule 4: as much forage as possible).", f_base),
-    ("Fixed: you choose f (e.g. 50 or 60%), the Pearson square finds the protein share that meets CP. Manual: you choose f and the concentrate follows your parts (the class method).", f_base),
+    ("Fixed: you choose f (e.g. 50 or 60%), the Pearson square finds the protein share that meets CP. Kg: you type the kg DM of every feed (the class method).", f_base),
     ("6. Rules: (1) forage at least 50% of DM, 60/40 better; (2) fat at most 5% of DM; (3) starch sources diverse (fast: barley, wheat, oats, rye, HM corn, molasses, whey; slow: dry corn, sorghum, hominy); (4) forage is the base, concentrate covers the needs.", f_base),
     ("7. Minerals: P gap closed with dicalcium phosphate (18% P, 23% Ca), then Ca gap with limestone (38% Ca); salt as % of DMI. These are standard values, not from the course.", f_base),
     ("8. kg as fed = kg DM / DM%. Concentrate DM% are assumptions (the tables give none) shown in blue on Feeds; edit them to your feed analysis.", f_base),
+    ("9. Scenarios sheet: three different rations for the cow. The kg shown were optimised by the web page for the cow on Controller when this file was built. If you change the cow, the needs and checks update at once; to get new kg, set the same cow on projects.lynnhamad.com/cow-ration, press Copy for Excel and paste on the first yellow cell.", f_base),
+    ("10. Energy fixed sheet: the inverse problem. Energy is given; it solves for the milk (or the weight change) it can pay for, then for every other requirement. Exact, because needs are linear in milk and in weight change.", f_base),
     ("Status: LOW below 95% of need; HIGH above the tolerance shown; OK in between.", f_base),
     ("Limitation: INRA gives an ingestion capacity in fill units; concentrates fill less than forage, so real DMI with 40-50% concentrate is usually higher. Use the DMI override with a measured intake.", f_base),
     ("Sources: Nutrition des Ruminants, Prof. Chadi Hosri, Universite Libanaise, Faculte d'Agronomie (INRA 2007, ICAR 2013, NRC-style tables A-3, A-6, A-9, A-10, A-11).", f_note),

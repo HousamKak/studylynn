@@ -124,32 +124,112 @@ tfoot td{font-weight:700;border-bottom:0;border-top:2px solid var(--ink)}
 .lib-scroll{max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:10px}
 .lib th{position:sticky;top:0;background:var(--panel);z-index:1}
 footer{margin-top:28px;color:var(--muted);font-size:12.5px;text-align:center}
-@media print{.controls,.top-actions,#libCard{display:none}.grid{grid-template-columns:1fr}.card,.kpi{box-shadow:none}}
+/* ---- calculate flow, tabs, scenarios ---- */
+.btn:focus-visible,.seg button:focus-visible,.tab:focus-visible,.calc:focus-visible,.choice button:focus-visible{outline:2px solid var(--green-2);outline-offset:2px}
+.choice{display:grid;gap:8px;margin-bottom:12px}
+.choice button{text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 12px;cursor:pointer;font:400 12.5px/1.4 Inter,sans-serif}
+.choice button b{display:block;font-size:14px;font-weight:600}
+.choice button span{color:var(--muted)}
+.choice button.on{border-color:var(--green);background:var(--green-soft)}
+.feed{border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:8px;background:var(--bg)}
+.feed select{background:var(--panel)}
+.feed .amt{display:grid;grid-template-columns:84px auto 1fr 36px;gap:8px;align-items:center;margin-top:6px}
+.feed .amt input{background:var(--panel)}
+.feed .eq{color:var(--muted);font-size:12.5px;text-align:right}
+.feed .del{border:0;background:transparent;color:var(--muted);font-size:20px;cursor:pointer;height:36px;border-radius:8px}
+.feed .del:hover{color:var(--red)}
+.sum{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;font-weight:600;min-height:28px}
+.calcbar{position:sticky;bottom:0;margin-top:16px;padding:10px 0 12px;background:linear-gradient(to top,var(--bg) 75%,transparent);z-index:5}
+.calc{width:100%;border:0;border-radius:14px;padding:15px;background:var(--green);color:var(--panel);font:700 17px Inter,sans-serif;cursor:pointer;box-shadow:var(--shadow)}
+.calc:hover{filter:brightness(1.08)}
+.calcbar .state{text-align:center;color:var(--muted);font-size:12.5px;margin-top:6px}
+.stale .calcbar .state{color:var(--amber);font-weight:600}
+.stale main .results{opacity:.45}
+.stale-note{display:none;background:var(--amber-soft);color:var(--ink);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-weight:500}
+.stale .stale-note{display:block}
+main{scroll-margin-top:8px}
+@media (min-width:981px){.controls{max-height:calc(100vh - 24px);overflow:auto;padding-right:6px}}
+.verdict{border-radius:16px;padding:16px 18px;margin-bottom:14px;border:1px solid var(--line);background:var(--panel);box-shadow:var(--shadow);color:var(--ink)}
+.verdict b{font:600 21px/1.25 Fraunces,Georgia,serif;display:block;margin-bottom:4px}
+.verdict.ok{background:var(--green-soft);color:var(--ink)}
+.verdict.fail{background:var(--red-soft);color:var(--ink)}
+.verdict.warn{background:var(--amber-soft);color:var(--ink)}
+.verdict p{margin:0}
+.tabs{display:flex;gap:6px;margin-bottom:14px}
+.tab{flex:1 1 0;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:12px;padding:10px 8px;font:600 14px/1.2 Inter,sans-serif;cursor:pointer}
+.tab[aria-selected=true]{background:var(--green);border-color:var(--green);color:var(--panel)}
+[hidden]{display:none!important}
+.scens{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px}
+@media (max-width:1240px){.scens{grid-template-columns:minmax(0,1fr)}}
+.scen{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg);display:flex;flex-direction:column;min-width:0}
+.scen.best{border:2px solid var(--green)}
+.scen h3{font:600 18px Fraunces,Georgia,serif;margin:0 0 4px}
+.scen .fit{margin:8px 0;display:flex;flex-wrap:wrap;gap:5px}
+.scen td,.scen th{padding:6px 3px;font-size:12.5px;white-space:normal}
+.scen .split{height:26px}
+.scen .btn{margin-top:auto;justify-content:center;padding:11px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0 14px}
+.energy-in{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:10px 0 16px}
+.energy-in label{font-weight:500;flex:1 1 240px}
+.energy-in input{margin-top:4px;font-size:16px;padding:10px}
+.energy-in .calc{width:auto;padding:12px 22px;font-size:15px}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.answer{background:var(--green-soft);border-radius:14px;padding:14px}
+.answer .big{font:600 28px/1.15 Fraunces,Georgia,serif;margin:4px 0}
+.answer p{margin:0;font-size:13px}
+@media (max-width:980px){
+  .calcbar{position:fixed;left:0;right:0;bottom:0;margin:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
+  .calcbar .state{margin-top:4px}
+  .wrap{padding-bottom:130px}
+}
+@media (max-width:640px){
+  .wrap{padding-top:16px}
+  .card{padding:14px}
+  .answers{grid-template-columns:1fr}
+  .split .lbl{display:none}
+  input[type=number],select,input[type=text]{font-size:16px;min-height:42px}
+  input[type=range]{height:30px}
+  .field{grid-template-columns:1fr 104px}
+  .feed .amt{grid-template-columns:96px auto 1fr 42px}
+  .feed .del{height:42px}
+  .add{padding:9px 12px}
+  .top-actions{width:100%}
+  .top-actions .btn{flex:1 1 auto;justify-content:center;padding:10px 8px}
+  .tabs{position:sticky;top:0;z-index:4;background:var(--bg);padding:8px 0;margin-bottom:8px}
+  .tab{padding:11px 4px;font-size:12.5px}
+  .energy-in .calc{width:100%}
+  /* the ration table keeps feed, kg DM, kg as fed and % on a phone; the rest is in the CSV and Excel */
+  #rationTbl .wide{display:none}
+  #rationTbl th,#rationTbl td{padding:8px 4px;white-space:normal}
+  #rationTbl .feedname{min-width:0;flex-wrap:wrap}
+  #eTbl th{white-space:normal}
+  .breakdown td:first-child{min-width:96px}
+}
+@media print{.controls,.top-actions,#libCard,.tabs{display:none}.grid{grid-template-columns:1fr}.card,.kpi{box-shadow:none}}
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="wrap" id="app">
   <header class="top">
     <div>
       <h1>Dairy cow <em>ration</em> calculator</h1>
-      <p class="sub">Set the cow and the feeds you have. The calculator works out intake, energy, protein and minerals, balances forage and concentrate under the four rules, and gives the daily ration in kg.</p>
+      <p class="sub">Describe the cow, choose the feeds, then press Calculate. You get the daily ration in kg, three alternative rations, and what to fix.</p>
     </div>
     <div class="top-actions">
       <button class="btn" id="resetBtn" type="button">Reset to class example</button>
       <button class="btn" id="csvBtn" type="button">Download ration (CSV)</button>
-      <a class="btn primary" href="cow-ration-calculator.xlsx" download>Excel version</a>
+      <a class="btn" href="cow-ration-calculator.xlsx" download>Excel version</a>
       <button class="btn" id="themeBtn" type="button" aria-label="Toggle dark mode">◐</button>
     </div>
   </header>
 
   <div class="grid">
-    <!-- ============ CONTROLS ============ -->
     <aside class="controls">
       <div class="card">
         <h2><span class="n">1</span>The cow</h2>
         <div id="cowFields"></div>
         <details class="more">
-          <summary>Estimate weight from heart girth</summary>
+          <summary>I don't know her weight</summary>
           <div class="field"><label for="hg">Heart girth (cm)</label><input type="number" id="hg" value="190" step="1">
             <div class="hint" id="hgOut"></div></div>
         </details>
@@ -160,73 +240,108 @@ footer{margin-top:28px;color:var(--muted);font-size:12.5px;text-align:center}
       </div>
 
       <div class="card">
-        <h2><span class="n">2</span>Forage : concentrate</h2>
-        <div class="seg" id="modeSeg">
-          <button type="button" data-mode="auto">Auto</button>
-          <button type="button" data-mode="fixed">Fixed</button>
-          <button type="button" data-mode="manual">Manual</button>
+        <h2><span class="n">2</span>How to build the ration</h2>
+        <div class="choice" id="modeSeg">
+          <button type="button" data-mode="auto"><b>Balance it for me</b><span>Finds the forage, energy and protein shares that fit the needs.</span></button>
+          <button type="button" data-mode="fixed"><b>I choose the forage %</b><span>50/50 or 60/40. The protein feed is adjusted to meet protein.</span></button>
+          <button type="button" data-mode="kg"><b>I type the kg myself</b><span>The class method. Nothing is adjusted for you.</span></button>
         </div>
-        <p class="mode-help" id="modeHelp"></p>
         <div id="ratioFields"></div>
       </div>
 
       <div class="card">
-        <h2><span class="n">3</span>Feeds and parts</h2>
-        <p class="note" style="margin-top:-6px">Parts are relative inside each group (class example: alfalfa 4, corn silage 3, straw 1).</p>
+        <h2><span class="n">3</span>The feeds</h2>
+        <p class="note" style="margin-top:-6px" id="feedHelp"></p>
         <div id="groups"></div>
+      </div>
+
+      <div class="calcbar">
+        <button type="button" class="calc" id="calcBtn">Calculate</button>
+        <div class="state" id="calcState" aria-live="polite"></div>
       </div>
     </aside>
 
-    <!-- ============ RESULTS ============ -->
-    <main>
-      <div class="kpis" id="kpis"></div>
+    <main id="results">
+      <div class="stale-note">You changed something. Press Calculate to update these results.</div>
+      <div class="results">
+      <div class="verdict" id="verdict"></div>
+      <div class="tabs" role="tablist" id="tabs">
+        <button type="button" class="tab" role="tab" data-tab="ration">Ration</button>
+        <button type="button" class="tab" role="tab" data-tab="scen">3 scenarios</button>
+        <button type="button" class="tab" role="tab" data-tab="energy">Energy fixed</button>
+        <button type="button" class="tab" role="tab" data-tab="details">Details</button>
+      </div>
 
-      <div class="card">
-        <h2>Daily ration per cow</h2>
-        <div class="split" id="split"></div>
-        <div class="legend" id="splitLegend"></div>
-        <div class="tbl-wrap" style="margin-top:12px">
-          <table id="rationTbl"></table>
+      <section data-panel="ration">
+        <div class="kpis" id="kpis"></div>
+        <div class="card">
+          <h2>What to feed her each day</h2>
+          <div class="split" id="split"></div>
+          <div class="legend" id="splitLegend"></div>
+          <div class="tbl-wrap" style="margin-top:12px"><table id="rationTbl"></table></div>
+          <p class="note" id="herdNote"></p>
         </div>
-        <p class="note" id="herdNote"></p>
-      </div>
-
-      <div class="card">
-        <h2>Requirements vs ration</h2>
-        <div class="bars" id="bars"></div>
-        <p class="note">The black tick marks 100% of the requirement. Under 95% is short; above the tolerance is excess.</p>
-      </div>
-
-      <div class="card">
-        <h2>The four rules</h2>
-        <div class="rules" id="rules"></div>
-      </div>
-
-      <div class="card" id="tipsCard">
-        <h2>What to adjust</h2>
-        <ul class="tips" id="tips"></ul>
-      </div>
-
-      <div class="card">
-        <h2>How the requirements were built</h2>
-        <div class="two">
-          <div>
-            <h3 class="note" style="text-transform:uppercase;letter-spacing:.05em;font-weight:700;margin:0 0 6px">Intake (INRA capacity)</h3>
-            <table class="breakdown" id="inraTbl"></table>
-          </div>
-          <div>
-            <h3 class="note" style="text-transform:uppercase;letter-spacing:.05em;font-weight:700;margin:0 0 6px">Needs by source</h3>
-            <div class="tbl-wrap"><table class="breakdown" id="reqTbl"></table></div>
-          </div>
+        <div class="card" id="tipsCard">
+          <h2>What to adjust</h2>
+          <ul class="tips" id="tips"></ul>
         </div>
-        <p class="note" id="reqNote"></p>
-      </div>
+        <div class="card">
+          <h2>Does it cover her needs?</h2>
+          <div class="bars" id="bars"></div>
+          <p class="note">The tick marks 100% of the need. Under 95% is low.</p>
+        </div>
+        <div class="card">
+          <h2>The four rules</h2>
+          <div class="rules" id="rules"></div>
+        </div>
+      </section>
 
-      <div class="card" id="libCard">
-        <h2>Feed library</h2>
-        <p class="note" style="margin-top:-6px">Tables A-9, A-10 and A-11. Concentrate DM% is not printed in the course tables: those values are assumptions (marked *), edit them to match your feed analysis.</p>
-        <input type="text" class="lib-search" id="libSearch" placeholder="Search feeds">
-        <div class="lib-scroll"><table class="lib" id="libTbl"></table></div>
+      <section data-panel="scen">
+        <div class="card">
+          <h2>Three scenarios for this cow</h2>
+          <p class="note" style="margin-top:-6px">Same cow, three different rations. Each one is optimised to cover her needs while keeping the four rules and the maximum % of each feed.</p>
+          <div class="scens" id="scens"></div>
+          <p class="note"><button type="button" class="btn" id="copyScen">Copy for Excel</button> <span id="copyMsg">Paste on cell A6 of the Scenarios sheet.</span></p>
+          <p class="note">Straw is limited to 40% of the ration (practical limit, not from the course).</p>
+        </div>
+      </section>
+
+      <section data-panel="energy">
+        <div class="card">
+          <h2>Energy fixed: work backwards</h2>
+          <p class="note" style="margin-top:-6px">Give the energy she receives. The calculator finds the milk it can pay for, then every other need.</p>
+          <div class="energy-in">
+            <label for="eIn">Energy she receives (Mcal NEL per day)<input type="number" id="eIn" step="0.1" min="0"></label>
+            <button type="button" class="calc" id="eBtn">Calculate</button>
+          </div>
+          <div class="answers" id="answers"></div>
+          <div class="tbl-wrap"><table class="breakdown" id="eTbl"></table></div>
+          <p class="note" id="eNote"></p>
+        </div>
+      </section>
+
+      <section data-panel="details">
+        <div class="card">
+          <h2>How the requirements were built</h2>
+          <div class="two">
+            <div>
+              <h3 class="note" style="font-weight:700;margin:0 0 6px">Intake (INRA capacity)</h3>
+              <table class="breakdown" id="inraTbl"></table>
+            </div>
+            <div>
+              <h3 class="note" style="font-weight:700;margin:0 0 6px">Needs by source</h3>
+              <div class="tbl-wrap"><table class="breakdown" id="reqTbl"></table></div>
+            </div>
+          </div>
+          <p class="note" id="reqNote"></p>
+        </div>
+        <div class="card" id="libCard">
+          <h2>Feed library</h2>
+          <p class="note" style="margin-top:-6px">Tables A-9, A-10 and A-11. The course does not print the DM% of concentrates: those marked * are assumptions, edit them to match your feed analysis.</p>
+          <input type="text" class="lib-search" id="libSearch" placeholder="Search feeds" aria-label="Search feeds">
+          <div class="lib-scroll"><table class="lib" id="libTbl"></table></div>
+        </div>
+      </section>
       </div>
     </main>
   </div>
@@ -234,7 +349,7 @@ footer{margin-top:28px;color:var(--muted);font-size:12.5px;text-align:center}
 </div>
 
 <script>
-const DATA = {"INRA_FORMAT":[[450,11.7],[500,12.4],[550,13.2],[600,13.9],[650,14.7],[700,15.4],[750,16.2],[800,16.9]],"INRA_MILK":[[0,0.0],[5,0.75],[10,1.5],[15,2.25],[20,3.0],[25,3.75],[30,4.5],[35,5.25],[40,6.0],[45,6.75],[50,7.5],[55,8.25],[60,9.0]],"INRA_BCS":[[0.5,3.75],[1,3.0],[1.5,2.25],[2,1.5],[2.5,0.75],[3,0.0],[3.5,-0.75],[4,-1.5],[4.5,-2.25],[5,-3.0]],"INRA_LACT":[[1,0.7,0.74],[2,0.7,0.78],[3,0.8,0.81],[4,0.8,0.84],[6,0.9,0.89],[8,0.9,0.92],[10,0.9,0.94],[12,0.9,0.96],[14,1.0,0.97],[16,1.0,0.98],[20,1.0,0.99],[24,1.0,0.99],[25,1.0,1.0]],"INRA_GEST":[[29,1.0],[30,0.98],[31,0.98],[32,0.97],[33,0.97],[34,0.96],[35,0.94],[36,0.93],[37,0.91],[38,0.88],[39,0.84],[40,0.8]],"INRA_MAT":[[20,0.78],[24,0.84],[28,0.88],[32,0.91],[36,0.94],[40,0.96],[44,0.97],[48,0.98],[52,0.98],[56,0.99],[60,1.0]],"ICAR_MAINT":[[200,4.32,1.92,6.94,141,220,39,259],[250,5.4,2.28,8.24,167,260,46,306],[300,6.48,2.62,9.47,191,298,53,351],[350,7.56,2.95,10.67,214,335,59,394],[400,8.64,3.27,11.82,237,370,66,436],[450,9.72,3.58,12.94,259,405,71,476],[500,10.8,3.88,14.04,280,438,77,515],[550,11.88,4.18,15.1,301,470,83,553],[600,12.96,4.47,16.15,321,502,89,591],[650,14.04,4.75,17.18,341,533,94,627],[700,15.12,5.03,18.19,361,563,100,663],[750,16.2,5.31,19.19,380,593,105,698],[800,17.28,5.58,20.17,399,623,110,733]],"ICAR_PREG":[["6-7",0.85,0.64,2.3,109,96,56,169],["7-8",0.99,0.74,2.67,143,112,85,216],["8-9",1.13,0.84,3.05,178,128,113,263]],"ICAR_MILK":[[3,0.45,0.29,1.05,51,44,44,96],[4,0.51,0.33,1.2,51,50,37,96],[5,0.57,0.37,1.34,51,56,30,96],[6,0.64,0.41,1.5,51,62,23,96],[7,0.7,0.46,1.64,51,69,15,96]],"A6_MAINT":[[700,0.62,6.0,5.8,13,10,24,10],[800,0.67,6.7,6.4,15,11,28,11],[900,0.71,7.3,7.0,17,12,31,12],[1000,0.76,7.9,7.6,19,14,34,14],[1100,0.8,8.5,8.2,21,15,38,15],[1200,0.85,9.0,8.7,23,16,41,16],[1300,0.89,9.6,9.2,25,17,45,18],[1400,0.93,10.1,9.8,26,20,48,19],[1500,0.97,10.7,10.3,28,21,52,20],[1600,1.01,11.2,10.8,30,23,55,22],[1700,1.05,11.7,11.3,34,24,59,23]],"A6_GEST":[[700,1.04,1.8,1.8,9,4],[800,1.17,2.0,1.9,10,5],[900,1.29,2.2,2.1,11,5],[1000,1.45,2.4,2.4,12,5],[1100,1.52,2.5,2.6,13,6],[1200,1.63,2.7,2.7,14,7],[1300,1.73,2.9,2.9,15,7],[1400,1.84,3.0,3.1,16,8],[1500,1.95,3.2,3.2,17,9],[1600,2.06,3.4,3.4,19,9],[1700,2.16,3.5,3.6,20,9]],"A6_MILK":[[3.0,0.078,0.29,0.28,1.2,0.8],[3.5,0.084,0.31,0.3,1.4,0.8],[4.0,0.09,0.33,0.32,1.5,0.9],[4.5,0.096,0.36,0.34,1.6,1.0],[5.0,0.101,0.38,0.36,1.7,1.0],[5.5,0.107,0.4,0.39,1.8,1.1]],"A6_BW_LOSS":[-0.32,-2.23,-2.17],"A6_BW_GAIN":[0.32,2.32,2.26],"HEART_GIRTH":[[26,80],[27,84],[28,89],[29,95],[30,101],[31,108],[32,118],[33,128],[34,138],[35,148],[36,158],[37,168],[38,180],[39,192],[40,208],[41,224],[42,240],[43,258],[44,276],[45,294],[46,314],[47,334],[48,354],[49,374],[50,394],[51,414],[52,434],[53,456],[54,478],[55,501],[56,526],[57,552],[58,579],[59,607],[60,637],[61,668],[62,700],[63,732],[64,766],[65,800],[66,835],[67,871],[68,908],[69,947],[70,987],[71,1027],[72,1069],[73,1111],[74,1153],[75,1197],[76,1241],[77,1285],[78,1331],[79,1377],[80,1423],[81,1469],[82,1515],[83,1561],[84,1607],[85,1659],[86,1712],[87,1764],[88,1816],[90,1868],[91,1921],[92,1975]],"MINERALS":{"dcp":{"name":"Dicalcium phosphate","ca":23.0,"p":18.0,"dm":97},"lime":{"name":"Limestone (CaCO3)","ca":38.0,"p":0.0,"dm":98},"salt":{"name":"Salt (NaCl)","ca":0.0,"p":0.0,"dm":99}},"DEFAULTS":{"bw":575,"milk":33,"fat":4.0,"bcs":2.5,"lactWeek":16,"lactNo":3,"gestWeek":9,"age":40,"bwChange":0.0,"mode":"auto","forageFixed":60,"forageMin":50,"forageMax":70,"dmiOverride":null,"neSource":"table","saltPct":0.5,"herd":1,"forages":[["Alfalfa hay, early bloom",4],["Corn silage, average in grain",3],["Straw, wheat",1]],"energy":[["Corn, shelled, ground",2],["Barley",2],["Wheat bran",2],["Cottonseed, fuzzy (whole)",1]],"protein":[["Soybean meal (48)",1]]},"FEEDS":[{"name":"Alfalfa hay, early vegetative","group":"forage","dm":90,"cp":23.0,"uip":25,"dip":75,"sip":30,"adf":28,"ndf":38,"nfc":24.8,"tdn":66,"nel":0.68,"neg":0.42,"fat":4.0,"ash":10.2,"ca":1.8,"p":0.35,"max":null,"starch":"","dm_assumed":false},{"name":"Alfalfa hay, early bloom","group":"forage","dm":90,"cp":18.0,"uip":30,"dip":70,"sip":29,"adf":31,"ndf":42,"nfc":27.4,"tdn":60,"nel":0.61,"neg":0.34,"fat":3.0,"ash":9.6,"ca":1.41,"p":0.22,"max":null,"starch":"","dm_assumed":false},{"name":"Alfalfa hay, mid-bloom","group":"forage","dm":90,"cp":17.0,"uip":33,"dip":67,"sip":28,"adf":35,"ndf":46,"nfc":25.3,"tdn":58,"nel":0.59,"neg":0.31,"fat":2.6,"ash":9.1,"ca":1.41,"p":0.24,"max":null,"starch":"","dm_assumed":false},{"name":"Alfalfa hay, full bloom","group":"forage","dm":90,"cp":15.0,"uip":40,"dip":60,"sip":26,"adf":37,"ndf":50,"nfc":24.1,"tdn":55,"nel":0.56,"neg":0.26,"fat":2.0,"ash":8.9,"ca":1.25,"p":0.22,"max":null,"starch":"","dm_assumed":false},{"name":"Alfalfa haylage, early bloom (65% DM)","group":"forage","dm":65,"cp":18.0,"uip":24,"dip":76,"sip":35,"adf":31,"ndf":42,"nfc":27.4,"tdn":60,"nel":0.61,"neg":0.34,"fat":3.0,"ash":9.6,"ca":1.41,"p":0.22,"max":null,"starch":"","dm_assumed":false},{"name":"Alfalfa haylage, early bloom (50% DM)","group":"forage","dm":50,"cp":18.0,"uip":22,"dip":78,"sip":40,"adf":31,"ndf":42,"nfc":27.4,"tdn":60,"nel":0.61,"neg":0.34,"fat":3.0,"ash":9.6,"ca":1.41,"p":0.22,"max":null,"starch":"","dm_assumed":false},{"name":"Alfalfa haylage, early bloom (30% DM)","group":"forage","dm":30,"cp":18.0,"uip":16,"dip":84,"sip":55,"adf":31,"ndf":42,"nfc":27.4,"tdn":60,"nel":0.61,"neg":0.34,"fat":3.0,"ash":9.6,"ca":1.41,"p":0.22,"max":null,"starch":"","dm_assumed":false},{"name":"Alfalfa-grass (1/2-1/2), early","group":"forage","dm":50,"cp":17.0,"uip":29,"dip":71,"sip":28,"adf":33,"ndf":49,"nfc":21.9,"tdn":64,"nel":0.64,"neg":0.39,"fat":2.8,"ash":9.9,"ca":0.86,"p":0.3,"max":null,"starch":"","dm_assumed":false},{"name":"Alfalfa-grass (1/2-1/2), late","group":"forage","dm":50,"cp":13.0,"uip":35,"dip":65,"sip":25,"adf":40,"ndf":60,"nfc":15.5,"tdn":53,"nel":0.54,"neg":0.25,"fat":2.2,"ash":8.4,"ca":0.78,"p":0.22,"max":null,"starch":"","dm_assumed":false},{"name":"Barlage, average","group":"forage","dm":45,"cp":9.0,"uip":25,"dip":75,"sip":25,"adf":33,"ndf":60,"nfc":21.4,"tdn":63,"nel":0.64,"neg":0.26,"fat":2.1,"ash":7.6,"ca":0.21,"p":0.3,"max":null,"starch":"","dm_assumed":false},{"name":"Birdsfoot trefoil, early bloom","group":"forage","dm":90,"cp":18.0,"uip":30,"dip":70,"sip":29,"adf":33,"ndf":43,"nfc":29.5,"tdn":63,"nel":0.64,"neg":0.32,"fat":2.1,"ash":7.4,"ca":1.75,"p":0.22,"max":null,"starch":"","dm_assumed":false},{"name":"Bromegrass, pasture spring","group":"forage","dm":25,"cp":24.0,"uip":20,"dip":80,"sip":45,"adf":30,"ndf":55,"nfc":9.0,"tdn":72,"nel":0.74,"neg":0.47,"fat":2.6,"ash":9.4,"ca":0.4,"p":0.37,"max":null,"starch":"","dm_assumed":false},{"name":"Bromegrass, late bloom","group":"forage","dm":90,"cp":10.0,"uip":40,"dip":60,"sip":20,"adf":43,"ndf":68,"nfc":11.3,"tdn":59,"nel":0.6,"neg":0.32,"fat":2.3,"ash":8.4,"ca":0.3,"p":0.35,"max":null,"starch":"","dm_assumed":false},{"name":"Clover, alsike, average","group":"forage","dm":90,"cp":14.9,"uip":40,"dip":60,"sip":26,"adf":35,"ndf":46,"nfc":27.4,"tdn":58,"nel":0.59,"neg":0.31,"fat":3.0,"ash":8.7,"ca":1.29,"p":0.26,"max":null,"starch":"","dm_assumed":false},{"name":"Clover, ladino, pasture","group":"forage","dm":20,"cp":22.0,"uip":15,"dip":85,"sip":35,"adf":32,"ndf":36,"nfc":29.2,"tdn":65,"nel":0.67,"neg":0.44,"fat":2.7,"ash":10.1,"ca":1.35,"p":0.31,"max":null,"starch":"","dm_assumed":false},{"name":"Clover, red, average","group":"forage","dm":50,"cp":16.0,"uip":25,"dip":75,"sip":40,"adf":36,"ndf":46,"nfc":26.7,"tdn":55,"nel":0.56,"neg":0.26,"fat":2.8,"ash":8.5,"ca":1.53,"p":0.25,"max":null,"starch":"","dm_assumed":false},{"name":"Corn silage, high in grain","group":"forage","dm":35,"cp":8.1,"uip":35,"dip":65,"sip":45,"adf":22,"ndf":42,"nfc":42.3,"tdn":72,"nel":0.73,"neg":0.47,"fat":3.1,"ash":4.5,"ca":0.2,"p":0.22,"max":null,"starch":"","dm_assumed":false},{"name":"Corn silage, average in grain","group":"forage","dm":35,"cp":8.5,"uip":30,"dip":70,"sip":50,"adf":26,"ndf":48,"nfc":39.5,"tdn":70,"nel":0.7,"neg":0.43,"fat":3.0,"ash":5.0,"ca":0.2,"p":0.22,"max":null,"starch":"","dm_assumed":false},{"name":"Corn silage, low in grain","group":"forage","dm":35,"cp":9.0,"uip":30,"dip":70,"sip":55,"adf":30,"ndf":52,"nfc":33.4,"tdn":62,"nel":0.64,"neg":0.36,"fat":3.0,"ash":7.2,"ca":0.34,"p":0.19,"max":null,"starch":"","dm_assumed":false},{"name":"Corn silage, avg grain + 10 lb urea/T","group":"forage","dm":35,"cp":12.0,"uip":25,"dip":75,"sip":65,"adf":23,"ndf":44,"nfc":39.5,"tdn":70,"nel":0.7,"neg":0.43,"fat":3.0,"ash":5.0,"ca":0.23,"p":0.22,"max":null,"starch":"","dm_assumed":false},{"name":"Cornstover","group":"forage","dm":90,"cp":5.9,"uip":35,"dip":65,"sip":55,"adf":39,"ndf":67,"nfc":18.6,"tdn":50,"nel":0.5,"neg":0.19,"fat":1.3,"ash":7.2,"ca":0.57,"p":0.1,"max":null,"starch":"","dm_assumed":false},{"name":"Oatlage, boot","group":"forage","dm":45,"cp":14.0,"uip":25,"dip":75,"sip":50,"adf":35,"ndf":58,"nfc":15.5,"tdn":61,"nel":0.59,"neg":0.34,"fat":4.1,"ash":8.4,"ca":0.34,"p":0.24,"max":null,"starch":"","dm_assumed":false},{"name":"Oatlage, dough","group":"forage","dm":45,"cp":9.0,"uip":30,"dip":70,"sip":45,"adf":44,"ndf":74,"nfc":5.9,"tdn":53,"nel":0.54,"neg":0.24,"fat":4.2,"ash":6.9,"ca":0.37,"p":0.17,"max":null,"starch":"","dm_assumed":false},{"name":"Orchardgrass, boot","group":"forage","dm":90,"cp":15.0,"uip":25,"dip":75,"sip":45,"adf":34,"ndf":61,"nfc":12.5,"tdn":65,"nel":0.67,"neg":0.4,"fat":2.8,"ash":8.7,"ca":0.27,"p":0.34,"max":null,"starch":"","dm_assumed":false},{"name":"Orchardgrass, headed","group":"forage","dm":90,"cp":8.4,"uip":30,"dip":70,"sip":40,"adf":45,"ndf":72,"nfc":6.1,"tdn":54,"nel":0.55,"neg":0.25,"fat":3.4,"ash":10.1,"ca":0.26,"p":0.3,"max":null,"starch":"","dm_assumed":false},{"name":"Peas and oats","group":"forage","dm":50,"cp":18.0,"uip":28,"dip":72,"sip":50,"adf":30,"ndf":46,"nfc":23.5,"tdn":58,"nel":0.57,"neg":0.29,"fat":4.0,"ash":8.5,"ca":0.34,"p":0.28,"max":null,"starch":"","dm_assumed":false},{"name":"Quackgrass","group":"forage","dm":90,"cp":11.0,"uip":40,"dip":60,"sip":45,"adf":48,"ndf":79,"nfc":0.0,"tdn":52,"nel":0.48,"neg":0.2,"fat":1.8,"ash":8.0,"ca":0.34,"p":0.28,"max":null,"starch":"","dm_assumed":false},{"name":"Reed canary grass","group":"forage","dm":90,"cp":11.0,"uip":35,"dip":65,"sip":40,"adf":39,"ndf":68,"nfc":11.0,"tdn":54,"nel":0.55,"neg":0.28,"fat":2.7,"ash":7.3,"ca":0.37,"p":0.21,"max":null,"starch":"","dm_assumed":false},{"name":"Sorghum silage","group":"forage","dm":30,"cp":7.5,"uip":30,"dip":70,"sip":45,"adf":38,"ndf":63,"nfc":17.8,"tdn":60,"nel":0.61,"neg":0.34,"fat":3.0,"ash":8.7,"ca":0.35,"p":0.21,"max":null,"starch":"","dm_assumed":false},{"name":"Sorghum-sudan grass silage","group":"forage","dm":30,"cp":10.8,"uip":30,"dip":70,"sip":45,"adf":42,"ndf":68,"nfc":8.6,"tdn":56,"nel":0.56,"neg":0.26,"fat":2.8,"ash":9.8,"ca":0.46,"p":0.21,"max":null,"starch":"","dm_assumed":false},{"name":"Soybean silage","group":"forage","dm":40,"cp":18.2,"uip":24,"dip":76,"sip":35,"adf":34,"ndf":46,"nfc":23.3,"tdn":53,"nel":0.54,"neg":0.25,"fat":2.6,"ash":9.9,"ca":1.32,"p":0.44,"max":null,"starch":"","dm_assumed":false},{"name":"Straw, oats","group":"forage","dm":90,"cp":4.4,"uip":30,"dip":70,"sip":25,"adf":47,"ndf":70,"nfc":15.6,"tdn":50,"nel":0.5,"neg":0.19,"fat":2.2,"ash":7.8,"ca":0.24,"p":0.06,"max":null,"starch":"","dm_assumed":false},{"name":"Straw, wheat","group":"forage","dm":90,"cp":3.6,"uip":30,"dip":70,"sip":25,"adf":54,"ndf":85,"nfc":1.8,"tdn":44,"nel":0.44,"neg":0.1,"fat":1.8,"ash":7.8,"ca":0.18,"p":0.05,"max":null,"starch":"","dm_assumed":false},{"name":"Straw, barley","group":"forage","dm":90,"cp":4.3,"uip":30,"dip":70,"sip":25,"adf":59,"ndf":80,"nfc":6.7,"tdn":49,"nel":0.49,"neg":0.24,"fat":1.9,"ash":7.1,"ca":0.3,"p":0.07,"max":null,"starch":"","dm_assumed":false},{"name":"Sweet corn silage, process residue","group":"forage","dm":30,"cp":7.7,"uip":30,"dip":70,"sip":50,"adf":34,"ndf":61,"nfc":21.2,"tdn":67,"nel":0.69,"neg":0.43,"fat":5.2,"ash":4.9,"ca":0.3,"p":0.9,"max":null,"starch":"","dm_assumed":false},{"name":"Triticale silage, boot","group":"forage","dm":40,"cp":17.5,"uip":28,"dip":72,"sip":45,"adf":31,"ndf":55,"nfc":17.0,"tdn":60,"nel":0.61,"neg":0.34,"fat":2.5,"ash":8.0,"ca":0.56,"p":0.56,"max":null,"starch":"","dm_assumed":false},{"name":"Wheat silage","group":"forage","dm":40,"cp":11.9,"uip":25,"dip":75,"sip":45,"adf":41,"ndf":68,"nfc":10.1,"tdn":55,"nel":0.55,"neg":0.25,"fat":2.5,"ash":7.5,"ca":0.27,"p":0.27,"max":null,"starch":"","dm_assumed":false},{"name":"Barley","group":"energy","dm":89,"cp":14,"uip":25,"dip":75,"sip":20,"adf":7,"ndf":26,"nfc":56,"tdn":84,"nel":0.88,"neg":0.64,"fat":2.1,"ash":2.6,"ca":0.05,"p":0.37,"max":55,"starch":"F","dm_assumed":true},{"name":"Beet pulp, plain","group":"energy","dm":91,"cp":10,"uip":45,"dip":55,"sip":30,"adf":33,"ndf":54,"nfc":31,"tdn":78,"nel":0.81,"neg":0.57,"fat":0.5,"ash":4.4,"ca":0.69,"p":0.08,"max":30,"starch":"","dm_assumed":true},{"name":"Corn, ear","group":"energy","dm":87,"cp":9,"uip":50,"dip":50,"sip":16,"adf":11,"ndf":28,"nfc":58,"tdn":80,"nel":0.83,"neg":0.56,"fat":3.7,"ash":1.9,"ca":0.05,"p":0.26,"max":60,"starch":"S","dm_assumed":true},{"name":"Corn, high-moisture ear","group":"energy","dm":70,"cp":9,"uip":40,"dip":60,"sip":30,"adf":11,"ndf":28,"nfc":58,"tdn":80,"nel":0.83,"neg":0.56,"fat":3.7,"ash":1.9,"ca":0.05,"p":0.26,"max":60,"starch":"F","dm_assumed":true},{"name":"Corn, shelled, ground","group":"energy","dm":88,"cp":10,"uip":50,"dip":50,"sip":12,"adf":3,"ndf":9,"nfc":75,"tdn":88,"nel":0.92,"neg":0.64,"fat":4.3,"ash":1.6,"ca":0.02,"p":0.31,"max":55,"starch":"S","dm_assumed":true},{"name":"Corn, high-moisture shelled","group":"energy","dm":72,"cp":10,"uip":40,"dip":60,"sip":45,"adf":3,"ndf":9,"nfc":75,"tdn":88,"nel":0.92,"neg":0.64,"fat":4.3,"ash":1.6,"ca":0.02,"p":0.31,"max":55,"starch":"F","dm_assumed":true},{"name":"Corn, cobs","group":"energy","dm":90,"cp":3,"uip":65,"dip":35,"sip":18,"adf":35,"ndf":89,"nfc":6,"tdn":47,"nel":0.46,"neg":0.11,"fat":0.7,"ash":1.7,"ca":0.12,"p":0.04,"max":10,"starch":"","dm_assumed":true},{"name":"Corn gluten feed","group":"energy","dm":90,"cp":26,"uip":30,"dip":70,"sip":50,"adf":10,"ndf":45,"nfc":19,"tdn":82,"nel":0.85,"neg":0.58,"fat":2.4,"ash":7.5,"ca":0.1,"p":0.82,"max":25,"starch":"","dm_assumed":true},{"name":"Cottonseed, fuzzy (whole)","group":"energy","dm":92,"cp":24,"uip":35,"dip":65,"sip":35,"adf":26,"ndf":37,"nfc":11,"tdn":96,"nel":1.02,"neg":0.74,"fat":23.9,"ash":4.5,"ca":0.15,"p":0.73,"max":15,"starch":"","dm_assumed":true},{"name":"Fat (bypass/added fat)","group":"energy","dm":99,"cp":0,"uip":0,"dip":0,"sip":0,"adf":0,"ndf":0,"nfc":0,"tdn":177,"nel":2.65,"neg":2.65,"fat":100.0,"ash":0,"ca":0,"p":0,"max":3,"starch":"","dm_assumed":true},{"name":"Hominy","group":"energy","dm":90,"cp":12,"uip":50,"dip":50,"sip":19,"adf":13,"ndf":25,"nfc":55,"tdn":92,"nel":0.96,"neg":0.68,"fat":7.7,"ash":3.1,"ca":0.06,"p":0.58,"max":60,"starch":"S","dm_assumed":true},{"name":"Molasses, cane","group":"energy","dm":75,"cp":4,"uip":0,"dip":100,"sip":100,"adf":0,"ndf":0,"nfc":82,"tdn":72,"nel":0.74,"neg":0.54,"fat":0.9,"ash":13.3,"ca":1.19,"p":0.11,"max":10,"starch":"F","dm_assumed":true},{"name":"Oats","group":"energy","dm":89,"cp":13,"uip":20,"dip":80,"sip":53,"adf":15,"ndf":32,"nfc":46,"tdn":76,"nel":0.79,"neg":0.52,"fat":5.4,"ash":3.4,"ca":0.07,"p":0.39,"max":25,"starch":"F","dm_assumed":true},{"name":"Rye","group":"energy","dm":88,"cp":14,"uip":19,"dip":81,"sip":50,"adf":4,"ndf":9,"nfc":73,"tdn":80,"nel":0.83,"neg":0.56,"fat":1.7,"ash":1.9,"ca":0.07,"p":0.36,"max":25,"starch":"F","dm_assumed":true},{"name":"Sorghum (milo)","group":"energy","dm":89,"cp":12,"uip":53,"dip":47,"sip":12,"adf":3,"ndf":9,"nfc":74,"tdn":83,"nel":0.85,"neg":0.59,"fat":3.3,"ash":2.1,"ca":0.05,"p":0.35,"max":55,"starch":"S","dm_assumed":true},{"name":"Soybean hulls","group":"energy","dm":90,"cp":12,"uip":30,"dip":70,"sip":20,"adf":50,"ndf":67,"nfc":14,"tdn":77,"nel":0.85,"neg":0.55,"fat":2.1,"ash":5.1,"ca":0.49,"p":0.21,"max":10,"starch":"","dm_assumed":true},{"name":"Wheat","group":"energy","dm":89,"cp":14,"uip":20,"dip":80,"sip":73,"adf":8,"ndf":13,"nfc":69,"tdn":88,"nel":0.92,"neg":0.64,"fat":2.0,"ash":1.9,"ca":0.06,"p":0.41,"max":25,"starch":"F","dm_assumed":true},{"name":"Wheat bran","group":"energy","dm":89,"cp":17,"uip":29,"dip":71,"sip":30,"adf":15,"ndf":51,"nfc":21,"tdn":70,"nel":0.77,"neg":0.44,"fat":4.4,"ash":6.9,"ca":0.12,"p":1.32,"max":15,"starch":"","dm_assumed":true},{"name":"Wheat middlings","group":"energy","dm":89,"cp":19,"uip":25,"dip":75,"sip":40,"adf":10,"ndf":37,"nfc":34,"tdn":83,"nel":0.87,"neg":0.55,"fat":4.9,"ash":5.2,"ca":0.12,"p":1.0,"max":15,"starch":"","dm_assumed":true},{"name":"Whey (dried)","group":"energy","dm":93,"cp":14,"uip":10,"dip":90,"sip":95,"adf":0,"ndf":0,"nfc":76,"tdn":81,"nel":0.9,"neg":0.6,"fat":0.7,"ash":9.8,"ca":0.98,"p":0.81,"max":5,"starch":"F","dm_assumed":true},{"name":"Bloodmeal","group":"protein","dm":92,"cp":87,"uip":70,"dip":30,"sip":5,"adf":0,"ndf":0,"nfc":6,"tdn":66,"nel":0.69,"neg":0.42,"fat":1.4,"ash":5.8,"ca":0.32,"p":0.26,"max":2,"starch":"","dm_assumed":true},{"name":"Brewers grains, dry","group":"protein","dm":92,"cp":25,"uip":53,"dip":47,"sip":3,"adf":24,"ndf":46,"nfc":18,"tdn":66,"nel":0.69,"neg":0.42,"fat":6.5,"ash":4.8,"ca":0.33,"p":0.55,"max":25,"starch":"","dm_assumed":true},{"name":"Brewers grains, wet","group":"protein","dm":22,"cp":26,"uip":45,"dip":55,"sip":8,"adf":23,"ndf":42,"nfc":21.3,"tdn":78,"nel":0.81,"neg":0.55,"fat":6.5,"ash":10.0,"ca":0.33,"p":0.55,"max":25,"starch":"","dm_assumed":true},{"name":"Canola meal","group":"protein","dm":90,"cp":41,"uip":23,"dip":77,"sip":28,"adf":16,"ndf":27,"nfc":23,"tdn":69,"nel":0.73,"neg":0.45,"fat":1.8,"ash":7.5,"ca":0.67,"p":1.04,"max":null,"starch":"","dm_assumed":true},{"name":"Corn gluten meal","group":"protein","dm":90,"cp":67,"uip":55,"dip":45,"sip":4,"adf":5,"ndf":14,"nfc":13,"tdn":89,"nel":1.0,"neg":0.69,"fat":2.4,"ash":3.4,"ca":0.08,"p":0.54,"max":5,"starch":"","dm_assumed":true},{"name":"Cottonseed meal (41)","group":"protein","dm":90,"cp":46,"uip":22,"dip":59,"sip":20,"adf":19,"ndf":26,"nfc":20,"tdn":76,"nel":0.83,"neg":0.55,"fat":1.3,"ash":7.0,"ca":0.22,"p":1.21,"max":null,"starch":"","dm_assumed":true},{"name":"Distillers grain, corn","group":"protein","dm":92,"cp":25,"uip":60,"dip":40,"sip":15,"adf":18,"ndf":44,"nfc":16,"tdn":88,"nel":0.99,"neg":0.68,"fat":10.3,"ash":4.8,"ca":0.15,"p":0.71,"max":25,"starch":"","dm_assumed":true},{"name":"Feathermeal","group":"protein","dm":93,"cp":85,"uip":70,"dip":30,"sip":9,"adf":10,"ndf":10,"nfc":0,"tdn":68,"nel":0.69,"neg":0.41,"fat":3.2,"ash":4.0,"ca":0.49,"p":0.33,"max":2,"starch":"","dm_assumed":true},{"name":"Fishmeal","group":"protein","dm":92,"cp":67,"uip":80,"dip":20,"sip":12,"adf":0,"ndf":0,"nfc":2,"tdn":73,"nel":0.79,"neg":0.5,"fat":10.5,"ash":20.8,"ca":5.65,"p":3.16,"max":4,"starch":"","dm_assumed":true},{"name":"Linseed meal","group":"protein","dm":90,"cp":38,"uip":35,"dip":65,"sip":20,"adf":19,"ndf":25,"nfc":29,"tdn":78,"nel":0.85,"neg":0.56,"fat":1.5,"ash":6.5,"ca":0.43,"p":0.89,"max":null,"starch":"","dm_assumed":true},{"name":"Malt sprouts","group":"protein","dm":92,"cp":28,"uip":53,"dip":47,"sip":48,"adf":18,"ndf":46,"nfc":20,"tdn":70,"nel":0.72,"neg":0.45,"fat":1.5,"ash":4.8,"ca":0.26,"p":0.74,"max":5,"starch":"","dm_assumed":true},{"name":"Meat and bone meal","group":"protein","dm":94,"cp":50,"uip":60,"dip":40,"sip":15,"adf":0,"ndf":0,"nfc":6,"tdn":68,"nel":0.71,"neg":0.44,"fat":13.7,"ash":30.4,"ca":12.01,"p":5.82,"max":5,"starch":"","dm_assumed":true},{"name":"Soybeans, raw","group":"protein","dm":90,"cp":43,"uip":20,"dip":80,"sip":40,"adf":10,"ndf":13,"nfc":20,"tdn":91,"nel":1.03,"neg":0.71,"fat":18.8,"ash":5.5,"ca":0.27,"p":0.65,"max":10,"starch":"","dm_assumed":true},{"name":"Soybeans, heated","group":"protein","dm":90,"cp":43,"uip":48,"dip":52,"sip":10,"adf":10,"ndf":13,"nfc":20,"tdn":91,"nel":1.03,"neg":0.71,"fat":18.8,"ash":5.5,"ca":0.27,"p":0.65,"max":15,"starch":"","dm_assumed":true},{"name":"Soybean meal (44)","group":"protein","dm":89,"cp":50,"uip":28,"dip":72,"sip":20,"adf":10,"ndf":12,"nfc":29,"tdn":84,"nel":0.84,"neg":0.64,"fat":1.5,"ash":7.3,"ca":0.3,"p":0.68,"max":null,"starch":"","dm_assumed":true},{"name":"Soybean meal (48)","group":"protein","dm":89,"cp":55,"uip":28,"dip":72,"sip":20,"adf":6,"ndf":9,"nfc":26,"tdn":87,"nel":0.86,"neg":0.65,"fat":1.7,"ash":8.0,"ca":0.33,"p":0.73,"max":null,"starch":"","dm_assumed":true},{"name":"Sunflower meal (28)","group":"protein","dm":90,"cp":31,"uip":24,"dip":76,"sip":30,"adf":33,"ndf":40,"nfc":20,"tdn":58,"nel":0.6,"neg":0.36,"fat":1.2,"ash":8.1,"ca":0.23,"p":1.03,"max":10,"starch":"","dm_assumed":true},{"name":"Urea","group":"protein","dm":99,"cp":287,"uip":0,"dip":100,"sip":100,"adf":0,"ndf":0,"nfc":0,"tdn":0,"nel":0,"neg":0,"fat":0,"ash":0,"ca":0,"p":0,"max":1,"starch":"","dm_assumed":true}]};
+const DATA = {"INRA_FORMAT":[[450,11.7],[500,12.4],[550,13.2],[600,13.9],[650,14.7],[700,15.4],[750,16.2],[800,16.9]],"INRA_MILK":[[0,0.0],[5,0.75],[10,1.5],[15,2.25],[20,3.0],[25,3.75],[30,4.5],[35,5.25],[40,6.0],[45,6.75],[50,7.5],[55,8.25],[60,9.0]],"INRA_BCS":[[0.5,3.75],[1,3.0],[1.5,2.25],[2,1.5],[2.5,0.75],[3,0.0],[3.5,-0.75],[4,-1.5],[4.5,-2.25],[5,-3.0]],"INRA_LACT":[[1,0.7,0.74],[2,0.7,0.78],[3,0.8,0.81],[4,0.8,0.84],[6,0.9,0.89],[8,0.9,0.92],[10,0.9,0.94],[12,0.9,0.96],[14,1.0,0.97],[16,1.0,0.98],[20,1.0,0.99],[24,1.0,0.99],[25,1.0,1.0]],"INRA_GEST":[[29,1.0],[30,0.98],[31,0.98],[32,0.97],[33,0.97],[34,0.96],[35,0.94],[36,0.93],[37,0.91],[38,0.88],[39,0.84],[40,0.8]],"INRA_MAT":[[20,0.78],[24,0.84],[28,0.88],[32,0.91],[36,0.94],[40,0.96],[44,0.97],[48,0.98],[52,0.98],[56,0.99],[60,1.0]],"ICAR_MAINT":[[200,4.32,1.92,6.94,141,220,39,259],[250,5.4,2.28,8.24,167,260,46,306],[300,6.48,2.62,9.47,191,298,53,351],[350,7.56,2.95,10.67,214,335,59,394],[400,8.64,3.27,11.82,237,370,66,436],[450,9.72,3.58,12.94,259,405,71,476],[500,10.8,3.88,14.04,280,438,77,515],[550,11.88,4.18,15.1,301,470,83,553],[600,12.96,4.47,16.15,321,502,89,591],[650,14.04,4.75,17.18,341,533,94,627],[700,15.12,5.03,18.19,361,563,100,663],[750,16.2,5.31,19.19,380,593,105,698],[800,17.28,5.58,20.17,399,623,110,733]],"ICAR_PREG":[["6-7",0.85,0.64,2.3,109,96,56,169],["7-8",0.99,0.74,2.67,143,112,85,216],["8-9",1.13,0.84,3.05,178,128,113,263]],"ICAR_MILK":[[3,0.45,0.29,1.05,51,44,44,96],[4,0.51,0.33,1.2,51,50,37,96],[5,0.57,0.37,1.34,51,56,30,96],[6,0.64,0.41,1.5,51,62,23,96],[7,0.7,0.46,1.64,51,69,15,96]],"A6_MAINT":[[700,0.62,6.0,5.8,13,10,24,10],[800,0.67,6.7,6.4,15,11,28,11],[900,0.71,7.3,7.0,17,12,31,12],[1000,0.76,7.9,7.6,19,14,34,14],[1100,0.8,8.5,8.2,21,15,38,15],[1200,0.85,9.0,8.7,23,16,41,16],[1300,0.89,9.6,9.2,25,17,45,18],[1400,0.93,10.1,9.8,26,20,48,19],[1500,0.97,10.7,10.3,28,21,52,20],[1600,1.01,11.2,10.8,30,23,55,22],[1700,1.05,11.7,11.3,34,24,59,23]],"A6_GEST":[[700,1.04,1.8,1.8,9,4],[800,1.17,2.0,1.9,10,5],[900,1.29,2.2,2.1,11,5],[1000,1.45,2.4,2.4,12,5],[1100,1.52,2.5,2.6,13,6],[1200,1.63,2.7,2.7,14,7],[1300,1.73,2.9,2.9,15,7],[1400,1.84,3.0,3.1,16,8],[1500,1.95,3.2,3.2,17,9],[1600,2.06,3.4,3.4,19,9],[1700,2.16,3.5,3.6,20,9]],"A6_MILK":[[3.0,0.078,0.29,0.28,1.2,0.8],[3.5,0.084,0.31,0.3,1.4,0.8],[4.0,0.09,0.33,0.32,1.5,0.9],[4.5,0.096,0.36,0.34,1.6,1.0],[5.0,0.101,0.38,0.36,1.7,1.0],[5.5,0.107,0.4,0.39,1.8,1.1]],"A6_BW_LOSS":[-0.32,-2.23,-2.17],"A6_BW_GAIN":[0.32,2.32,2.26],"HEART_GIRTH":[[26,80],[27,84],[28,89],[29,95],[30,101],[31,108],[32,118],[33,128],[34,138],[35,148],[36,158],[37,168],[38,180],[39,192],[40,208],[41,224],[42,240],[43,258],[44,276],[45,294],[46,314],[47,334],[48,354],[49,374],[50,394],[51,414],[52,434],[53,456],[54,478],[55,501],[56,526],[57,552],[58,579],[59,607],[60,637],[61,668],[62,700],[63,732],[64,766],[65,800],[66,835],[67,871],[68,908],[69,947],[70,987],[71,1027],[72,1069],[73,1111],[74,1153],[75,1197],[76,1241],[77,1285],[78,1331],[79,1377],[80,1423],[81,1469],[82,1515],[83,1561],[84,1607],[85,1659],[86,1712],[87,1764],[88,1816],[90,1868],[91,1921],[92,1975]],"MINERALS":{"dcp":{"name":"Dicalcium phosphate","ca":23.0,"p":18.0,"dm":97},"lime":{"name":"Limestone (CaCO3)","ca":38.0,"p":0.0,"dm":98},"salt":{"name":"Salt (NaCl)","ca":0.0,"p":0.0,"dm":99}},"DEFAULTS":{"bw":575,"milk":33,"fat":4.0,"bcs":2.5,"lactWeek":16,"lactNo":3,"gestWeek":9,"age":40,"bwChange":0.0,"mode":"auto","forageFixed":60,"forageMin":50,"forageMax":70,"dmiOverride":null,"neSource":"table","saltPct":0.5,"herd":1,"forages":[["Alfalfa hay, early bloom",50],["Corn silage, average in grain",37.5],["Straw, wheat",12.5]],"energy":[["Corn, shelled, ground",28.6],["Barley",28.6],["Wheat bran",28.6],["Cottonseed, fuzzy (whole)",14.2]],"protein":[["Soybean meal (48)",100]]},"CLASS_KG":{"forages":[["Alfalfa hay, early bloom",4],["Corn silage, average in grain",3],["Straw, wheat",1]],"energy":[["Corn, shelled, ground",2],["Barley",2],["Wheat bran",2],["Cottonseed, fuzzy (whole)",1]],"protein":[["Soybean meal (48)",1]]},"SCENARIOS":[{"id":"A","title":"Your feeds","own":true,"forageMin":50,"why":"The feeds you selected, with the amounts rebalanced. At least 50% forage."},{"id":"B","title":"Corn silage based","forageMin":50,"why":"Corn silage first, some alfalfa hay for fiber. At least 50% forage.","min":{"Corn silage, high in grain":20,"Alfalfa hay, early bloom":10},"feeds":["Corn silage, high in grain","Alfalfa hay, early bloom","Straw, wheat","Corn, shelled, ground","Barley","Wheat bran","Cottonseed, fuzzy (whole)","Soybean meal (48)","Corn gluten meal"]},{"id":"C","title":"Alfalfa hay based, 60/40","forageMin":60,"why":"Alfalfa hay first, at the better 60/40 ratio.","min":{"Alfalfa hay, early vegetative":20},"feeds":["Alfalfa hay, early vegetative","Corn silage, average in grain","Straw, barley","Sorghum (milo)","Wheat","Beet pulp, plain","Fat (bypass/added fat)","Soybeans, heated","Distillers grain, corn"]}],"FEEDS":[{"name":"Alfalfa hay, early vegetative","group":"forage","dm":90,"cp":23.0,"uip":25,"dip":75,"sip":30,"adf":28,"ndf":38,"nfc":24.8,"tdn":66,"nel":0.68,"neg":0.42,"fat":4.0,"ash":10.2,"ca":1.8,"p":0.35,"max":null,"starch":"","dm_assumed":false},{"name":"Alfalfa hay, early bloom","group":"forage","dm":90,"cp":18.0,"uip":30,"dip":70,"sip":29,"adf":31,"ndf":42,"nfc":27.4,"tdn":60,"nel":0.61,"neg":0.34,"fat":3.0,"ash":9.6,"ca":1.41,"p":0.22,"max":null,"starch":"","dm_assumed":false},{"name":"Alfalfa hay, mid-bloom","group":"forage","dm":90,"cp":17.0,"uip":33,"dip":67,"sip":28,"adf":35,"ndf":46,"nfc":25.3,"tdn":58,"nel":0.59,"neg":0.31,"fat":2.6,"ash":9.1,"ca":1.41,"p":0.24,"max":null,"starch":"","dm_assumed":false},{"name":"Alfalfa hay, full bloom","group":"forage","dm":90,"cp":15.0,"uip":40,"dip":60,"sip":26,"adf":37,"ndf":50,"nfc":24.1,"tdn":55,"nel":0.56,"neg":0.26,"fat":2.0,"ash":8.9,"ca":1.25,"p":0.22,"max":null,"starch":"","dm_assumed":false},{"name":"Alfalfa haylage, early bloom (65% DM)","group":"forage","dm":65,"cp":18.0,"uip":24,"dip":76,"sip":35,"adf":31,"ndf":42,"nfc":27.4,"tdn":60,"nel":0.61,"neg":0.34,"fat":3.0,"ash":9.6,"ca":1.41,"p":0.22,"max":null,"starch":"","dm_assumed":false},{"name":"Alfalfa haylage, early bloom (50% DM)","group":"forage","dm":50,"cp":18.0,"uip":22,"dip":78,"sip":40,"adf":31,"ndf":42,"nfc":27.4,"tdn":60,"nel":0.61,"neg":0.34,"fat":3.0,"ash":9.6,"ca":1.41,"p":0.22,"max":null,"starch":"","dm_assumed":false},{"name":"Alfalfa haylage, early bloom (30% DM)","group":"forage","dm":30,"cp":18.0,"uip":16,"dip":84,"sip":55,"adf":31,"ndf":42,"nfc":27.4,"tdn":60,"nel":0.61,"neg":0.34,"fat":3.0,"ash":9.6,"ca":1.41,"p":0.22,"max":null,"starch":"","dm_assumed":false},{"name":"Alfalfa-grass (1/2-1/2), early","group":"forage","dm":50,"cp":17.0,"uip":29,"dip":71,"sip":28,"adf":33,"ndf":49,"nfc":21.9,"tdn":64,"nel":0.64,"neg":0.39,"fat":2.8,"ash":9.9,"ca":0.86,"p":0.3,"max":null,"starch":"","dm_assumed":false},{"name":"Alfalfa-grass (1/2-1/2), late","group":"forage","dm":50,"cp":13.0,"uip":35,"dip":65,"sip":25,"adf":40,"ndf":60,"nfc":15.5,"tdn":53,"nel":0.54,"neg":0.25,"fat":2.2,"ash":8.4,"ca":0.78,"p":0.22,"max":null,"starch":"","dm_assumed":false},{"name":"Barlage, average","group":"forage","dm":45,"cp":9.0,"uip":25,"dip":75,"sip":25,"adf":33,"ndf":60,"nfc":21.4,"tdn":63,"nel":0.64,"neg":0.26,"fat":2.1,"ash":7.6,"ca":0.21,"p":0.3,"max":null,"starch":"","dm_assumed":false},{"name":"Birdsfoot trefoil, early bloom","group":"forage","dm":90,"cp":18.0,"uip":30,"dip":70,"sip":29,"adf":33,"ndf":43,"nfc":29.5,"tdn":63,"nel":0.64,"neg":0.32,"fat":2.1,"ash":7.4,"ca":1.75,"p":0.22,"max":null,"starch":"","dm_assumed":false},{"name":"Bromegrass, pasture spring","group":"forage","dm":25,"cp":24.0,"uip":20,"dip":80,"sip":45,"adf":30,"ndf":55,"nfc":9.0,"tdn":72,"nel":0.74,"neg":0.47,"fat":2.6,"ash":9.4,"ca":0.4,"p":0.37,"max":null,"starch":"","dm_assumed":false},{"name":"Bromegrass, late bloom","group":"forage","dm":90,"cp":10.0,"uip":40,"dip":60,"sip":20,"adf":43,"ndf":68,"nfc":11.3,"tdn":59,"nel":0.6,"neg":0.32,"fat":2.3,"ash":8.4,"ca":0.3,"p":0.35,"max":null,"starch":"","dm_assumed":false},{"name":"Clover, alsike, average","group":"forage","dm":90,"cp":14.9,"uip":40,"dip":60,"sip":26,"adf":35,"ndf":46,"nfc":27.4,"tdn":58,"nel":0.59,"neg":0.31,"fat":3.0,"ash":8.7,"ca":1.29,"p":0.26,"max":null,"starch":"","dm_assumed":false},{"name":"Clover, ladino, pasture","group":"forage","dm":20,"cp":22.0,"uip":15,"dip":85,"sip":35,"adf":32,"ndf":36,"nfc":29.2,"tdn":65,"nel":0.67,"neg":0.44,"fat":2.7,"ash":10.1,"ca":1.35,"p":0.31,"max":null,"starch":"","dm_assumed":false},{"name":"Clover, red, average","group":"forage","dm":50,"cp":16.0,"uip":25,"dip":75,"sip":40,"adf":36,"ndf":46,"nfc":26.7,"tdn":55,"nel":0.56,"neg":0.26,"fat":2.8,"ash":8.5,"ca":1.53,"p":0.25,"max":null,"starch":"","dm_assumed":false},{"name":"Corn silage, high in grain","group":"forage","dm":35,"cp":8.1,"uip":35,"dip":65,"sip":45,"adf":22,"ndf":42,"nfc":42.3,"tdn":72,"nel":0.73,"neg":0.47,"fat":3.1,"ash":4.5,"ca":0.2,"p":0.22,"max":null,"starch":"","dm_assumed":false},{"name":"Corn silage, average in grain","group":"forage","dm":35,"cp":8.5,"uip":30,"dip":70,"sip":50,"adf":26,"ndf":48,"nfc":39.5,"tdn":70,"nel":0.7,"neg":0.43,"fat":3.0,"ash":5.0,"ca":0.2,"p":0.22,"max":null,"starch":"","dm_assumed":false},{"name":"Corn silage, low in grain","group":"forage","dm":35,"cp":9.0,"uip":30,"dip":70,"sip":55,"adf":30,"ndf":52,"nfc":33.4,"tdn":62,"nel":0.64,"neg":0.36,"fat":3.0,"ash":7.2,"ca":0.34,"p":0.19,"max":null,"starch":"","dm_assumed":false},{"name":"Corn silage, avg grain + 10 lb urea/T","group":"forage","dm":35,"cp":12.0,"uip":25,"dip":75,"sip":65,"adf":23,"ndf":44,"nfc":39.5,"tdn":70,"nel":0.7,"neg":0.43,"fat":3.0,"ash":5.0,"ca":0.23,"p":0.22,"max":null,"starch":"","dm_assumed":false},{"name":"Cornstover","group":"forage","dm":90,"cp":5.9,"uip":35,"dip":65,"sip":55,"adf":39,"ndf":67,"nfc":18.6,"tdn":50,"nel":0.5,"neg":0.19,"fat":1.3,"ash":7.2,"ca":0.57,"p":0.1,"max":null,"starch":"","dm_assumed":false},{"name":"Oatlage, boot","group":"forage","dm":45,"cp":14.0,"uip":25,"dip":75,"sip":50,"adf":35,"ndf":58,"nfc":15.5,"tdn":61,"nel":0.59,"neg":0.34,"fat":4.1,"ash":8.4,"ca":0.34,"p":0.24,"max":null,"starch":"","dm_assumed":false},{"name":"Oatlage, dough","group":"forage","dm":45,"cp":9.0,"uip":30,"dip":70,"sip":45,"adf":44,"ndf":74,"nfc":5.9,"tdn":53,"nel":0.54,"neg":0.24,"fat":4.2,"ash":6.9,"ca":0.37,"p":0.17,"max":null,"starch":"","dm_assumed":false},{"name":"Orchardgrass, boot","group":"forage","dm":90,"cp":15.0,"uip":25,"dip":75,"sip":45,"adf":34,"ndf":61,"nfc":12.5,"tdn":65,"nel":0.67,"neg":0.4,"fat":2.8,"ash":8.7,"ca":0.27,"p":0.34,"max":null,"starch":"","dm_assumed":false},{"name":"Orchardgrass, headed","group":"forage","dm":90,"cp":8.4,"uip":30,"dip":70,"sip":40,"adf":45,"ndf":72,"nfc":6.1,"tdn":54,"nel":0.55,"neg":0.25,"fat":3.4,"ash":10.1,"ca":0.26,"p":0.3,"max":null,"starch":"","dm_assumed":false},{"name":"Peas and oats","group":"forage","dm":50,"cp":18.0,"uip":28,"dip":72,"sip":50,"adf":30,"ndf":46,"nfc":23.5,"tdn":58,"nel":0.57,"neg":0.29,"fat":4.0,"ash":8.5,"ca":0.34,"p":0.28,"max":null,"starch":"","dm_assumed":false},{"name":"Quackgrass","group":"forage","dm":90,"cp":11.0,"uip":40,"dip":60,"sip":45,"adf":48,"ndf":79,"nfc":0.0,"tdn":52,"nel":0.48,"neg":0.2,"fat":1.8,"ash":8.0,"ca":0.34,"p":0.28,"max":null,"starch":"","dm_assumed":false},{"name":"Reed canary grass","group":"forage","dm":90,"cp":11.0,"uip":35,"dip":65,"sip":40,"adf":39,"ndf":68,"nfc":11.0,"tdn":54,"nel":0.55,"neg":0.28,"fat":2.7,"ash":7.3,"ca":0.37,"p":0.21,"max":null,"starch":"","dm_assumed":false},{"name":"Sorghum silage","group":"forage","dm":30,"cp":7.5,"uip":30,"dip":70,"sip":45,"adf":38,"ndf":63,"nfc":17.8,"tdn":60,"nel":0.61,"neg":0.34,"fat":3.0,"ash":8.7,"ca":0.35,"p":0.21,"max":null,"starch":"","dm_assumed":false},{"name":"Sorghum-sudan grass silage","group":"forage","dm":30,"cp":10.8,"uip":30,"dip":70,"sip":45,"adf":42,"ndf":68,"nfc":8.6,"tdn":56,"nel":0.56,"neg":0.26,"fat":2.8,"ash":9.8,"ca":0.46,"p":0.21,"max":null,"starch":"","dm_assumed":false},{"name":"Soybean silage","group":"forage","dm":40,"cp":18.2,"uip":24,"dip":76,"sip":35,"adf":34,"ndf":46,"nfc":23.3,"tdn":53,"nel":0.54,"neg":0.25,"fat":2.6,"ash":9.9,"ca":1.32,"p":0.44,"max":null,"starch":"","dm_assumed":false},{"name":"Straw, oats","group":"forage","dm":90,"cp":4.4,"uip":30,"dip":70,"sip":25,"adf":47,"ndf":70,"nfc":15.6,"tdn":50,"nel":0.5,"neg":0.19,"fat":2.2,"ash":7.8,"ca":0.24,"p":0.06,"max":null,"starch":"","dm_assumed":false},{"name":"Straw, wheat","group":"forage","dm":90,"cp":3.6,"uip":30,"dip":70,"sip":25,"adf":54,"ndf":85,"nfc":1.8,"tdn":44,"nel":0.44,"neg":0.1,"fat":1.8,"ash":7.8,"ca":0.18,"p":0.05,"max":null,"starch":"","dm_assumed":false},{"name":"Straw, barley","group":"forage","dm":90,"cp":4.3,"uip":30,"dip":70,"sip":25,"adf":59,"ndf":80,"nfc":6.7,"tdn":49,"nel":0.49,"neg":0.24,"fat":1.9,"ash":7.1,"ca":0.3,"p":0.07,"max":null,"starch":"","dm_assumed":false},{"name":"Sweet corn silage, process residue","group":"forage","dm":30,"cp":7.7,"uip":30,"dip":70,"sip":50,"adf":34,"ndf":61,"nfc":21.2,"tdn":67,"nel":0.69,"neg":0.43,"fat":5.2,"ash":4.9,"ca":0.3,"p":0.9,"max":null,"starch":"","dm_assumed":false},{"name":"Triticale silage, boot","group":"forage","dm":40,"cp":17.5,"uip":28,"dip":72,"sip":45,"adf":31,"ndf":55,"nfc":17.0,"tdn":60,"nel":0.61,"neg":0.34,"fat":2.5,"ash":8.0,"ca":0.56,"p":0.56,"max":null,"starch":"","dm_assumed":false},{"name":"Wheat silage","group":"forage","dm":40,"cp":11.9,"uip":25,"dip":75,"sip":45,"adf":41,"ndf":68,"nfc":10.1,"tdn":55,"nel":0.55,"neg":0.25,"fat":2.5,"ash":7.5,"ca":0.27,"p":0.27,"max":null,"starch":"","dm_assumed":false},{"name":"Barley","group":"energy","dm":89,"cp":14,"uip":25,"dip":75,"sip":20,"adf":7,"ndf":26,"nfc":56,"tdn":84,"nel":0.88,"neg":0.64,"fat":2.1,"ash":2.6,"ca":0.05,"p":0.37,"max":55,"starch":"F","dm_assumed":true},{"name":"Beet pulp, plain","group":"energy","dm":91,"cp":10,"uip":45,"dip":55,"sip":30,"adf":33,"ndf":54,"nfc":31,"tdn":78,"nel":0.81,"neg":0.57,"fat":0.5,"ash":4.4,"ca":0.69,"p":0.08,"max":30,"starch":"","dm_assumed":true},{"name":"Corn, ear","group":"energy","dm":87,"cp":9,"uip":50,"dip":50,"sip":16,"adf":11,"ndf":28,"nfc":58,"tdn":80,"nel":0.83,"neg":0.56,"fat":3.7,"ash":1.9,"ca":0.05,"p":0.26,"max":60,"starch":"S","dm_assumed":true},{"name":"Corn, high-moisture ear","group":"energy","dm":70,"cp":9,"uip":40,"dip":60,"sip":30,"adf":11,"ndf":28,"nfc":58,"tdn":80,"nel":0.83,"neg":0.56,"fat":3.7,"ash":1.9,"ca":0.05,"p":0.26,"max":60,"starch":"F","dm_assumed":true},{"name":"Corn, shelled, ground","group":"energy","dm":88,"cp":10,"uip":50,"dip":50,"sip":12,"adf":3,"ndf":9,"nfc":75,"tdn":88,"nel":0.92,"neg":0.64,"fat":4.3,"ash":1.6,"ca":0.02,"p":0.31,"max":55,"starch":"S","dm_assumed":true},{"name":"Corn, high-moisture shelled","group":"energy","dm":72,"cp":10,"uip":40,"dip":60,"sip":45,"adf":3,"ndf":9,"nfc":75,"tdn":88,"nel":0.92,"neg":0.64,"fat":4.3,"ash":1.6,"ca":0.02,"p":0.31,"max":55,"starch":"F","dm_assumed":true},{"name":"Corn, cobs","group":"energy","dm":90,"cp":3,"uip":65,"dip":35,"sip":18,"adf":35,"ndf":89,"nfc":6,"tdn":47,"nel":0.46,"neg":0.11,"fat":0.7,"ash":1.7,"ca":0.12,"p":0.04,"max":10,"starch":"","dm_assumed":true},{"name":"Corn gluten feed","group":"energy","dm":90,"cp":26,"uip":30,"dip":70,"sip":50,"adf":10,"ndf":45,"nfc":19,"tdn":82,"nel":0.85,"neg":0.58,"fat":2.4,"ash":7.5,"ca":0.1,"p":0.82,"max":25,"starch":"","dm_assumed":true},{"name":"Cottonseed, fuzzy (whole)","group":"energy","dm":92,"cp":24,"uip":35,"dip":65,"sip":35,"adf":26,"ndf":37,"nfc":11,"tdn":96,"nel":1.02,"neg":0.74,"fat":23.9,"ash":4.5,"ca":0.15,"p":0.73,"max":15,"starch":"","dm_assumed":true},{"name":"Fat (bypass/added fat)","group":"energy","dm":99,"cp":0,"uip":0,"dip":0,"sip":0,"adf":0,"ndf":0,"nfc":0,"tdn":177,"nel":2.65,"neg":2.65,"fat":100.0,"ash":0,"ca":0,"p":0,"max":3,"starch":"","dm_assumed":true},{"name":"Hominy","group":"energy","dm":90,"cp":12,"uip":50,"dip":50,"sip":19,"adf":13,"ndf":25,"nfc":55,"tdn":92,"nel":0.96,"neg":0.68,"fat":7.7,"ash":3.1,"ca":0.06,"p":0.58,"max":60,"starch":"S","dm_assumed":true},{"name":"Molasses, cane","group":"energy","dm":75,"cp":4,"uip":0,"dip":100,"sip":100,"adf":0,"ndf":0,"nfc":82,"tdn":72,"nel":0.74,"neg":0.54,"fat":0.9,"ash":13.3,"ca":1.19,"p":0.11,"max":10,"starch":"F","dm_assumed":true},{"name":"Oats","group":"energy","dm":89,"cp":13,"uip":20,"dip":80,"sip":53,"adf":15,"ndf":32,"nfc":46,"tdn":76,"nel":0.79,"neg":0.52,"fat":5.4,"ash":3.4,"ca":0.07,"p":0.39,"max":25,"starch":"F","dm_assumed":true},{"name":"Rye","group":"energy","dm":88,"cp":14,"uip":19,"dip":81,"sip":50,"adf":4,"ndf":9,"nfc":73,"tdn":80,"nel":0.83,"neg":0.56,"fat":1.7,"ash":1.9,"ca":0.07,"p":0.36,"max":25,"starch":"F","dm_assumed":true},{"name":"Sorghum (milo)","group":"energy","dm":89,"cp":12,"uip":53,"dip":47,"sip":12,"adf":3,"ndf":9,"nfc":74,"tdn":83,"nel":0.85,"neg":0.59,"fat":3.3,"ash":2.1,"ca":0.05,"p":0.35,"max":55,"starch":"S","dm_assumed":true},{"name":"Soybean hulls","group":"energy","dm":90,"cp":12,"uip":30,"dip":70,"sip":20,"adf":50,"ndf":67,"nfc":14,"tdn":77,"nel":0.85,"neg":0.55,"fat":2.1,"ash":5.1,"ca":0.49,"p":0.21,"max":10,"starch":"","dm_assumed":true},{"name":"Wheat","group":"energy","dm":89,"cp":14,"uip":20,"dip":80,"sip":73,"adf":8,"ndf":13,"nfc":69,"tdn":88,"nel":0.92,"neg":0.64,"fat":2.0,"ash":1.9,"ca":0.06,"p":0.41,"max":25,"starch":"F","dm_assumed":true},{"name":"Wheat bran","group":"energy","dm":89,"cp":17,"uip":29,"dip":71,"sip":30,"adf":15,"ndf":51,"nfc":21,"tdn":70,"nel":0.77,"neg":0.44,"fat":4.4,"ash":6.9,"ca":0.12,"p":1.32,"max":15,"starch":"","dm_assumed":true},{"name":"Wheat middlings","group":"energy","dm":89,"cp":19,"uip":25,"dip":75,"sip":40,"adf":10,"ndf":37,"nfc":34,"tdn":83,"nel":0.87,"neg":0.55,"fat":4.9,"ash":5.2,"ca":0.12,"p":1.0,"max":15,"starch":"","dm_assumed":true},{"name":"Whey (dried)","group":"energy","dm":93,"cp":14,"uip":10,"dip":90,"sip":95,"adf":0,"ndf":0,"nfc":76,"tdn":81,"nel":0.9,"neg":0.6,"fat":0.7,"ash":9.8,"ca":0.98,"p":0.81,"max":5,"starch":"F","dm_assumed":true},{"name":"Bloodmeal","group":"protein","dm":92,"cp":87,"uip":70,"dip":30,"sip":5,"adf":0,"ndf":0,"nfc":6,"tdn":66,"nel":0.69,"neg":0.42,"fat":1.4,"ash":5.8,"ca":0.32,"p":0.26,"max":2,"starch":"","dm_assumed":true},{"name":"Brewers grains, dry","group":"protein","dm":92,"cp":25,"uip":53,"dip":47,"sip":3,"adf":24,"ndf":46,"nfc":18,"tdn":66,"nel":0.69,"neg":0.42,"fat":6.5,"ash":4.8,"ca":0.33,"p":0.55,"max":25,"starch":"","dm_assumed":true},{"name":"Brewers grains, wet","group":"protein","dm":22,"cp":26,"uip":45,"dip":55,"sip":8,"adf":23,"ndf":42,"nfc":21.3,"tdn":78,"nel":0.81,"neg":0.55,"fat":6.5,"ash":10.0,"ca":0.33,"p":0.55,"max":25,"starch":"","dm_assumed":true},{"name":"Canola meal","group":"protein","dm":90,"cp":41,"uip":23,"dip":77,"sip":28,"adf":16,"ndf":27,"nfc":23,"tdn":69,"nel":0.73,"neg":0.45,"fat":1.8,"ash":7.5,"ca":0.67,"p":1.04,"max":null,"starch":"","dm_assumed":true},{"name":"Corn gluten meal","group":"protein","dm":90,"cp":67,"uip":55,"dip":45,"sip":4,"adf":5,"ndf":14,"nfc":13,"tdn":89,"nel":1.0,"neg":0.69,"fat":2.4,"ash":3.4,"ca":0.08,"p":0.54,"max":5,"starch":"","dm_assumed":true},{"name":"Cottonseed meal (41)","group":"protein","dm":90,"cp":46,"uip":22,"dip":59,"sip":20,"adf":19,"ndf":26,"nfc":20,"tdn":76,"nel":0.83,"neg":0.55,"fat":1.3,"ash":7.0,"ca":0.22,"p":1.21,"max":null,"starch":"","dm_assumed":true},{"name":"Distillers grain, corn","group":"protein","dm":92,"cp":25,"uip":60,"dip":40,"sip":15,"adf":18,"ndf":44,"nfc":16,"tdn":88,"nel":0.99,"neg":0.68,"fat":10.3,"ash":4.8,"ca":0.15,"p":0.71,"max":25,"starch":"","dm_assumed":true},{"name":"Feathermeal","group":"protein","dm":93,"cp":85,"uip":70,"dip":30,"sip":9,"adf":10,"ndf":10,"nfc":0,"tdn":68,"nel":0.69,"neg":0.41,"fat":3.2,"ash":4.0,"ca":0.49,"p":0.33,"max":2,"starch":"","dm_assumed":true},{"name":"Fishmeal","group":"protein","dm":92,"cp":67,"uip":80,"dip":20,"sip":12,"adf":0,"ndf":0,"nfc":2,"tdn":73,"nel":0.79,"neg":0.5,"fat":10.5,"ash":20.8,"ca":5.65,"p":3.16,"max":4,"starch":"","dm_assumed":true},{"name":"Linseed meal","group":"protein","dm":90,"cp":38,"uip":35,"dip":65,"sip":20,"adf":19,"ndf":25,"nfc":29,"tdn":78,"nel":0.85,"neg":0.56,"fat":1.5,"ash":6.5,"ca":0.43,"p":0.89,"max":null,"starch":"","dm_assumed":true},{"name":"Malt sprouts","group":"protein","dm":92,"cp":28,"uip":53,"dip":47,"sip":48,"adf":18,"ndf":46,"nfc":20,"tdn":70,"nel":0.72,"neg":0.45,"fat":1.5,"ash":4.8,"ca":0.26,"p":0.74,"max":5,"starch":"","dm_assumed":true},{"name":"Meat and bone meal","group":"protein","dm":94,"cp":50,"uip":60,"dip":40,"sip":15,"adf":0,"ndf":0,"nfc":6,"tdn":68,"nel":0.71,"neg":0.44,"fat":13.7,"ash":30.4,"ca":12.01,"p":5.82,"max":5,"starch":"","dm_assumed":true},{"name":"Soybeans, raw","group":"protein","dm":90,"cp":43,"uip":20,"dip":80,"sip":40,"adf":10,"ndf":13,"nfc":20,"tdn":91,"nel":1.03,"neg":0.71,"fat":18.8,"ash":5.5,"ca":0.27,"p":0.65,"max":10,"starch":"","dm_assumed":true},{"name":"Soybeans, heated","group":"protein","dm":90,"cp":43,"uip":48,"dip":52,"sip":10,"adf":10,"ndf":13,"nfc":20,"tdn":91,"nel":1.03,"neg":0.71,"fat":18.8,"ash":5.5,"ca":0.27,"p":0.65,"max":15,"starch":"","dm_assumed":true},{"name":"Soybean meal (44)","group":"protein","dm":89,"cp":50,"uip":28,"dip":72,"sip":20,"adf":10,"ndf":12,"nfc":29,"tdn":84,"nel":0.84,"neg":0.64,"fat":1.5,"ash":7.3,"ca":0.3,"p":0.68,"max":null,"starch":"","dm_assumed":true},{"name":"Soybean meal (48)","group":"protein","dm":89,"cp":55,"uip":28,"dip":72,"sip":20,"adf":6,"ndf":9,"nfc":26,"tdn":87,"nel":0.86,"neg":0.65,"fat":1.7,"ash":8.0,"ca":0.33,"p":0.73,"max":null,"starch":"","dm_assumed":true},{"name":"Sunflower meal (28)","group":"protein","dm":90,"cp":31,"uip":24,"dip":76,"sip":30,"adf":33,"ndf":40,"nfc":20,"tdn":58,"nel":0.6,"neg":0.36,"fat":1.2,"ash":8.1,"ca":0.23,"p":1.03,"max":10,"starch":"","dm_assumed":true},{"name":"Urea","group":"protein","dm":99,"cp":287,"uip":0,"dip":100,"sip":100,"adf":0,"ndf":0,"nfc":0,"tdn":0,"nel":0,"neg":0,"fat":0,"ash":0,"ca":0,"p":0,"max":1,"starch":"","dm_assumed":true}]};
 </script>
 <script>
 /* Dairy cow ration engine. Pure functions, no DOM. Data tables come from data.py
@@ -274,7 +389,7 @@ const DATA = {"INRA_FORMAT":[[450,11.7],[500,12.4],[550,13.2],[600,13.9],[650,14
     const dmiInra = (fmt + milkPot + reserves) * lact * gest * mat;
     const override = inp.dmiOverride != null && inp.dmiOverride !== "" && +inp.dmiOverride > 0;
     const dmi = override ? +inp.dmiOverride : dmiInra;
-    if (override && dmi > dmiInra * 1.05) warn.push("DMI override is above the INRA ingestion capacity: the cow may not be able to eat this much.");
+    if (override && dmi > dmiInra * 1.05) warn.push("The measured intake is above the INRA ingestion capacity: the cow may not be able to eat this much.");
 
     // ---- growth allowance (A-6 footnote): +20% 1st lactation, +10% 2nd
     const gf = +inp.lactNo === 1 ? 1.2 : +inp.lactNo === 2 ? 1.1 : 1.0;
@@ -329,12 +444,13 @@ const DATA = {"INRA_FORMAT":[[450,11.7],[500,12.4],[550,13.2],[600,13.9],[650,14
     return perLb * KG_TO_LB; // Mcal / kg DM
   }
 
-  // Weighted mix of a feed group
+  // Weighted mix of a feed group. amt = % of the group (auto, fixed) or kg DM (kg mode).
+  // Percentages that do not add to 100 are scaled to 100.
   function mix(D, list, src) {
-    const rows = list.map(([name, parts]) => ({ feed: D.FEED_INDEX[name], parts: +parts || 0 }))
-      .filter(r => r.feed && r.parts > 0);
-    const tot = rows.reduce((s, r) => s + r.parts, 0);
-    rows.forEach(r => (r.w = tot ? r.parts / tot : 0));
+    const rows = list.map(([name, amt]) => ({ feed: D.FEED_INDEX[name], amt: +amt || 0 }))
+      .filter(r => r.feed && r.amt > 0);
+    const tot = rows.reduce((s, r) => s + r.amt, 0);
+    rows.forEach(r => (r.w = tot ? r.amt / tot : 0));
     const avg = k => rows.reduce((s, r) => s + r.w * k(r.feed), 0);
     return { rows, tot, cp: avg(f => f.cp * 10), ne: avg(f => feedNE(f, src)) };
   }
@@ -343,7 +459,10 @@ const DATA = {"INRA_FORMAT":[[450,11.7],[500,12.4],[550,13.2],[600,13.9],[650,14
     const req = requirements(D, inp);
     const src = inp.neSource || "table";
     const Fm = mix(D, inp.forages, src), Em = mix(D, inp.energy, src), Pm = mix(D, inp.protein, src);
-    const dmi = req.dmi;
+    const dmi = req.dmi;                       // what the cow can eat
+    const kgMode = inp.mode === "kg";
+    const kgTot = Fm.tot + Em.tot + Pm.tot;
+    const fedDM = kgMode ? kgTot : dmi;        // what is actually offered
     const cT = req.CP.total / dmi, eT = req.NEL.total / dmi;   // g CP / kg DM, Mcal / kg DM
     const fmin = inp.forageMin / 100, fmax = inp.forageMax / 100;
     const hasF = Fm.tot > 0, hasE = Em.tot > 0, hasP = Pm.tot > 0;
@@ -362,7 +481,7 @@ const DATA = {"INRA_FORMAT":[[450,11.7],[500,12.4],[550,13.2],[600,13.9],[650,14
 
     let f, q, solvedF = null;
     if (!hasF) f = 0;
-    else if (inp.mode === "manual") f = inp.forageFixed / 100;
+    else if (kgMode) f = Fm.tot / kgTot;
     else if (inp.mode === "fixed") f = inp.forageFixed / 100;
     else {
       // auto: solve f+q+r=1, CP and NEL density targets simultaneously (Cramer)
@@ -374,10 +493,7 @@ const DATA = {"INRA_FORMAT":[[450,11.7],[500,12.4],[550,13.2],[600,13.9],[650,14
       f = solvedF == null ? fmax : Math.min(Math.max(solvedF, fmin), fmax);
     }
     f = Math.min(Math.max(f, 0), 1);
-    if (inp.mode === "manual") {
-      const tc = Em.tot + Pm.tot;
-      q = tc ? (1 - f) * Pm.tot / tc : 0;
-    } else q = pearson(f);
+    q = kgMode ? (kgTot ? Pm.tot / kgTot : 0) : pearson(f);
     let r = 1 - f - q;
     if (!hasE) { q = hasP ? 1 - f : 0; r = 0; }
     if (!hasE && !hasP) f = hasF ? 1 : 0;
@@ -385,8 +501,8 @@ const DATA = {"INRA_FORMAT":[[450,11.7],[500,12.4],[550,13.2],[600,13.9],[650,14
     // ---- per-feed lines
     const lines = [];
     const add = (m, share, group) => m.rows.forEach(rw => {
-      const kgDM = dmi * share * rw.w;
-      lines.push({ group, feed: rw.feed, parts: rw.parts, kgDM, kgFed: kgDM / (rw.feed.dm / 100) });
+      const kgDM = fedDM * share * rw.w;
+      lines.push({ group, feed: rw.feed, pctGroup: 100 * rw.w, kgDM, kgFed: kgDM / (rw.feed.dm / 100) });
     });
     add(Fm, f, "forage"); add(Em, r, "energy"); add(Pm, q, "protein");
 
@@ -406,7 +522,7 @@ const DATA = {"INRA_FORMAT":[[450,11.7],[500,12.4],[550,13.2],[600,13.9],[650,14
     };
     lines.forEach(l => {
       l.cpG = l.kgDM * l.feed.cp * 10; l.ne = l.kgDM * feedNE(l.feed, src);
-      l.pctDMI = dmi ? 100 * l.kgDM / dmi : 0;
+      l.pctDMI = fedDM ? 100 * l.kgDM / fedDM : 0;
       l.overMax = l.feed.max != null && l.pctDMI > l.feed.max + 1e-9;
     });
 
@@ -417,7 +533,7 @@ const DATA = {"INRA_FORMAT":[[450,11.7],[500,12.4],[550,13.2],[600,13.9],[650,14
     const caAfterDcp = sup.Ca + dcp * M.dcp.ca * 10;
     const caDef = Math.max(0, req.Ca.total - caAfterDcp);
     const lime = caDef / (M.lime.ca * 10);
-    const salt = dmi * (+inp.saltPct || 0) / 100;
+    const salt = fedDM * (+inp.saltPct || 0) / 100;
     const additives = [
       { name: M.salt.name, kg: salt, why: `${(+inp.saltPct || 0).toFixed(2)}% of DMI` },
       { name: M.dcp.name, kg: dcp, why: dcp > 0 ? `closes P gap of ${pDef.toFixed(0)} g` : "P already covered" },
@@ -456,6 +572,8 @@ const DATA = {"INRA_FORMAT":[[450,11.7],[500,12.4],[550,13.2],[600,13.9],[650,14
     ].map(n => ({ ...n, ratio: pct(n.sup, n.req), status: status(pct(n.sup, n.req), 0.95, n.hi || 1.10) }));
 
     const tips = [];
+    if (kgMode && sup.dm > dmi * 1.005) tips.push(`You entered ${sup.dm.toFixed(1)} kg DM but this cow can eat about ${dmi.toFixed(1)} kg: remove ${(sup.dm - dmi).toFixed(1)} kg.`);
+    if (kgMode && sup.dm < dmi * 0.95 && sup.NEL < req.NEL.total * 0.95) tips.push(`You entered ${sup.dm.toFixed(1)} kg DM and this cow can eat about ${dmi.toFixed(1)} kg: there is room for ${(dmi - sup.dm).toFixed(1)} kg more.`);
     const ne = nutrients[0], cp = nutrients[1];
     if (ne.status === "fail") {
       tips.push(`Energy is short by ${(ne.req - ne.sup).toFixed(1)} Mcal. The ration would need ${(eT).toFixed(2)} Mcal NEL per kg DM.`);
@@ -468,19 +586,140 @@ const DATA = {"INRA_FORMAT":[[450,11.7],[500,12.4],[550,13.2],[600,13.9],[650,14
       ? "Energy is in excess even at your forage maximum: raise the forage maximum (a dry cow can eat mostly forage) or use a less energy-dense forage."
       : "Energy is in excess: raise the forage share or use a less energy-dense forage.");
     if (nutrients[3].status === "fail") tips.push("Bypass protein (UDP) is short: use protein sources with high UIP, e.g. heated soybeans, corn gluten meal, distillers grains or fishmeal.");
-    if (ne.status === "fail" && !req.dmiOverride) tips.push("Note: INRA gives an ingestion capacity; concentrates take up less of it than forages, so a cow on 40 to 50% concentrate usually eats more DM than this. You can enter a measured DMI as an override.");
-    if (cp.status === "fail") tips.push("Protein is short: add a protein concentrate (soybean meal, canola meal) or raise its parts.");
+    if (ne.status === "fail" && !req.dmiOverride) tips.push("Note: INRA gives an ingestion capacity; concentrates take up less of it than forages, so a cow on 40 to 50% concentrate usually eats more DM than this. If you know what she really eats, enter it as Measured intake under More options.");
+    if (cp.status === "fail") tips.push("Protein is short: add a protein concentrate (soybean meal, canola meal) or give more of it.");
     if (cp.status === "warn") tips.push("Protein is in excess: reduce the protein concentrate (it is the most expensive part).");
     if (rules[1].status === "fail") tips.push("Fat above 5%: reduce whole cottonseed, raw soybeans or added fat.");
     if (rules[2].status !== "ok") tips.push("Combine a fast starch (barley, wheat) with a slow one (corn, sorghum) to protect rumen pH.");
     lines.filter(l => l.overMax).forEach(l => tips.push(`${l.feed.name} is ${l.pctDMI.toFixed(1)}% of DMI, above its maximum of ${l.feed.max}%.`));
 
     if (inp.mode === "auto" && solvedF != null && (solvedF < fmin - 1e-6 || solvedF > fmax + 1e-6))
-      notes.push(`Exact solution needs ${(100 * solvedF).toFixed(0)}% forage; clamped to your limits (${inp.forageMin} to ${inp.forageMax}%).`);
+      notes.push(`To meet energy exactly, these feeds would need ${solvedF < 0 ? "no" : Math.min(100, 100 * solvedF).toFixed(0) + "%"} forage. Kept inside your limits of ${inp.forageMin} to ${inp.forageMax}%.`);
 
-    return { req, sup, lines, f, q, r, cT, eT, additives, rules, nutrients, tips, notes, fatPct,
+    return { req, sup, lines, fedDM, f, q, r, cT, eT, additives, rules, nutrients, tips, notes, fatPct,
       totals: { kgDM: sup.dm + salt + dcp + lime, kgFed: sup.fed + salt / .99 + dcp / .97 + lime / .98 },
       herd: Math.max(1, +inp.herd || 1) };
+  }
+
+  // ------------------------------------------------------------------ inverse problem
+  // Energy is held fixed at E (Mcal NEL/day). Requirements are linear in milk and in body
+  // weight change, so both answers are exact:
+  //   A) same weight change as entered, solve for the milk this energy pays for
+  //   B) same milk as entered, solve for the body weight change that balances the energy
+  function fromEnergy(D, inp, E) {
+    const base = requirements(D, inp);
+    const n = base.NEL;
+    const perKgMilk = interp(D.A6_MILK, +inp.fat, 2) * KG_TO_LB;
+    const fixedPart = n.maint + n.preg + n.bwc;
+    const milkRaw = (E - fixedPart) / perKgMilk;
+    const left = E - (n.maint + n.preg + n.milk);
+    const perKgBW = (left >= 0 ? D.A6_BW_GAIN[1] : Math.abs(D.A6_BW_LOSS[1])) * KG_TO_LB;
+    const bwChange = left / perKgBW;
+    const milk = Math.max(0, milkRaw);
+    return {
+      E, perKgMilk, fixedPart, belowMaintenance: milkRaw < 0, milk, bwChange,
+      now: base,
+      byMilk: requirements(D, Object.assign({}, inp, { milk })),
+      byWeight: requirements(D, Object.assign({}, inp, { bwChange })),
+    };
+  }
+
+  // ------------------------------------------------------------------ three scenarios
+  // Small dense two-phase simplex (Bland's rule). max c.x, rows {a, op, b}, x >= 0.
+  function simplex(c, rows) {
+    const n = c.length, m = rows.length, EPS = 1e-9;
+    const R = rows.map(r => r.b < 0
+      ? { a: r.a.map(v => -v), b: -r.b, op: r.op === "<=" ? ">=" : r.op === ">=" ? "<=" : "=" } : r);
+    const nS = R.filter(r => r.op !== "=").length, nA = R.filter(r => r.op !== "<=").length;
+    const N = n + nS + nA, T = [], basis = [];
+    let s = n, a = n + nS;
+    R.forEach(r => {
+      const row = new Array(N + 1).fill(0);
+      r.a.forEach((v, j) => (row[j] = v)); row[N] = r.b;
+      if (r.op === "<=") { row[s] = 1; basis.push(s++); }
+      else { if (r.op === ">=") row[s++] = -1; row[a] = 1; basis.push(a++); }
+      T.push(row);
+    });
+    const run = (cost, lim) => {
+      for (let it = 0; it < 5000; it++) {
+        let e = -1;
+        for (let j = 0; j < lim && e < 0; j++) {
+          let z = cost[j];
+          for (let i = 0; i < m; i++) z -= cost[basis[i]] * T[i][j];
+          if (z > EPS) e = j;
+        }
+        if (e < 0) return true;
+        let l = -1, best = Infinity;
+        for (let i = 0; i < m; i++) if (T[i][e] > EPS) {
+          const q = T[i][N] / T[i][e];
+          if (q < best - EPS || (q < best + EPS && basis[i] < basis[l])) { best = q; l = i; }
+        }
+        if (l < 0) return false;
+        const p = T[l][e];
+        for (let j = 0; j <= N; j++) T[l][j] /= p;
+        for (let i = 0; i < m; i++) if (i !== l && T[i][e]) {
+          const k = T[i][e];
+          for (let j = 0; j <= N; j++) T[i][j] -= k * T[l][j];
+        }
+        basis[l] = e;
+      }
+      return false;
+    };
+    const c1 = new Array(N).fill(0); for (let j = n + nS; j < N; j++) c1[j] = -1;
+    run(c1, N);
+    if (basis.some((b, i) => b >= n + nS && T[i][N] > 1e-6)) return null;
+    run(c.concat(new Array(nS + nA).fill(0)), n + nS);
+    const x = new Array(n).fill(0);
+    basis.forEach((b, i) => { if (b < n) x[b] = T[i][N]; });
+    return x;
+  }
+
+  // Best ration from a list of feeds: rules are hard limits, nutrient gaps are penalised.
+  function optimise(D, inp, def) {
+    const req = requirements(D, inp), src = inp.neSource || "table";
+    const pool = def.feeds.map(n => D.FEED_INDEX[n]).filter(Boolean);
+    const k = pool.length, soft = ["dE", "dC", "dU", "dR", "dT", "eE", "eC", "eR"], n = k + soft.length;
+    const row = (fn, extra) => {
+      const a = pool.map(fn).concat(soft.map(() => 0));
+      if (extra) a[k + soft.indexOf(extra[0])] = extra[1];
+      return a;
+    };
+    const ne = f => feedNE(f, src), cp = f => f.cp * 10, udp = f => f.cp * f.uip / 10, rdp = f => f.cp * f.dip / 10;
+    const E = req.NEL.total, C = req.CP.total, U = req.UDP.total, Rr = req.RDP.total, Td = req.TDN.total;
+    const rows = [
+      { a: row(() => 1), op: "<=", b: req.dmi },
+      { a: row(ne, ["dE", E]), op: ">=", b: E }, { a: row(ne, ["eE", -E]), op: "<=", b: E },
+      { a: row(cp, ["dC", C]), op: ">=", b: C }, { a: row(cp, ["eC", -C]), op: "<=", b: C * 1.05 },
+      { a: row(udp, ["dU", U]), op: ">=", b: U },
+      { a: row(rdp, ["dR", Rr]), op: ">=", b: Rr }, { a: row(rdp, ["eR", -Rr]), op: "<=", b: Rr * 1.2 },
+      { a: row(f => f.tdn / 100, ["dT", Td]), op: ">=", b: Td },
+      { a: row(f => (f.group === "forage" ? 1 : 0) - (def.forageMin + 0.15) / 100), op: ">=", b: 0 },
+      { a: row(f => f.fat / 100 - 0.049), op: "<=", b: 0 },
+    ];
+    ["F", "S"].forEach(t => {
+      if (pool.some(f => f.starch === t)) rows.push({ a: row(f => (f.starch === t ? 1 : 0) - 0.03), op: ">=", b: 0 });
+    });
+    pool.forEach((f, i) => {
+      const lim = f.max != null ? f.max : /^Straw/.test(f.name) ? 40 : null; // straw cap: practical, not from the tables
+      const lo = def.own ? Math.min(3, lim == null ? 3 : lim / 3) : (def.min || {})[f.name];
+      if (lim != null) rows.push({ a: row((g, j) => (j === i ? 1 : 0) - (lim - 0.1) / 100), op: "<=", b: 0 });
+      if (lo) rows.push({ a: row((g, j) => (j === i ? 1 : 0) - lo / 100), op: ">=", b: 0 });
+    });
+    const w = { dE: -100, dC: -60, dU: -30, dR: -15, dT: -15, eE: -30, eC: -60, eR: -5 };
+    const c = pool.map(f => (f.group === "forage" ? 0.2 : 0.1) / req.dmi).concat(soft.map(s => w[s]));
+    const x = simplex(c, rows);
+    if (!x) return null;
+    const pick = g => pool.map((f, i) => [f.name, Math.round(x[i] * 100) / 100]).filter((r, i) => pool[i].group === g && r[1] >= (/^Fat/.test(r[0]) ? 0.02 : 0.1));
+    return Object.assign({}, inp, { mode: "kg", forages: pick("forage"), energy: pick("energy"), protein: pick("protein") });
+  }
+
+  function scenarios(D, inp) {
+    const own = [].concat(inp.forages, inp.energy, inp.protein).map(r => r[0]).filter((x, i, a) => a.indexOf(x) === i);
+    return D.SCENARIOS.map(s => {
+      const def = Object.assign({}, s, s.own ? { feeds: own } : {});
+      const input = def.feeds.length ? optimise(D, inp, def) : null;
+      return { def, input, result: input ? formulate(D, input) : null };
+    });
   }
 
   function prepare(DATA) {
@@ -492,7 +731,7 @@ const DATA = {"INRA_FORMAT":[[450,11.7],[500,12.4],[550,13.2],[600,13.9],[650,14
   }
   function heartGirthToKg(D, cm) { return interp(D.HEART_GIRTH, cm / 2.54) * LB; }
 
-  const api = { interp, requirements, formulate, prepare, heartGirthToKg, feedNE };
+  const api = { interp, requirements, formulate, fromEnergy, scenarios, prepare, heartGirthToKg, feedNE };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.RationEngine = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
@@ -503,17 +742,46 @@ const DATA = {"INRA_FORMAT":[[450,11.7],[500,12.4],[550,13.2],[600,13.9],[650,14
 "use strict";
 const E = window.RationEngine, D = E.prepare(DATA);
 const DEF = JSON.parse(JSON.stringify(DATA.DEFAULTS));
-let S = load() || clone(DEF);
+const GROUPS = ["forages","energy","protein"];
 const $ = id => document.getElementById(id);
 function clone(o){return JSON.parse(JSON.stringify(o))}
+const total = rows => rows.reduce((s,r)=>s+(+r[1]||0),0);
+const toPct = rows => { const t=total(rows); return rows.map(([n,v])=>[n, t? Math.round(1000*v/t)/10 : 0]); };
+// Links and saved rations made before percentages existed stored "parts".
+function migrate(o){
+  if(o.v===2) return o;
+  if(o.mode==="manual"){
+    const dmi=E.requirements(D,o).dmi, f=o.forageFixed/100, tf=total(o.forages), tc=total(o.energy)+total(o.protein);
+    const kg=(rows,share,t)=>rows.map(([n,v])=>[n, t? Math.round(100*dmi*share*v/t)/100 : 0]);
+    o.forages=kg(o.forages,f,tf); o.energy=kg(o.energy,1-f,tc); o.protein=kg(o.protein,1-f,tc); o.mode="kg";
+  } else GROUPS.forEach(g=>o[g]=toPct(o[g]));
+  o.v=2; return o;
+}
+DEF.v=2;
+let S = load() || clone(DEF), C = null, stale = false, last = null, lastScen = null;
 function load(){
-  try{ if(location.hash.length>2) return Object.assign(clone(DEF), JSON.parse(decodeURIComponent(atob(location.hash.slice(1))))); }catch(e){}
-  try{ const s=localStorage.getItem("cowRationState"); if(s) return Object.assign(clone(DEF), JSON.parse(s)); }catch(e){}
+  const read=t=>migrate(Object.assign(clone(DEF),{v:1},JSON.parse(t)));
+  try{ if(location.hash.length>2) return read(decodeURIComponent(atob(location.hash.slice(1)))); }catch(e){}
+  try{ const s=localStorage.getItem("cowRationState"); if(s) return read(s); }catch(e){}
   return null;
 }
 function save(){
   try{ localStorage.setItem("cowRationState", JSON.stringify(S)); }catch(e){}
   try{ history.replaceState(null,"","#"+btoa(encodeURIComponent(JSON.stringify(S)))); }catch(e){}
+}
+// S = what is typed, C = what was last calculated. Results only move when Calculate is pressed.
+function changed(){ stale=true; paintState(); paintAmounts(); }
+function paintState(){
+  $("app").classList.toggle("stale",stale);
+  $("calcState").textContent = stale ? "Changes not applied yet" : "Results are up to date";
+}
+function calculate(jump){
+  C=clone(S); stale=false; save(); update(); paintState(); paintAmounts();
+  if(jump && matchMedia("(max-width:980px)").matches) $("results").scrollIntoView({behavior:"smooth"});
+}
+function showTab(t){
+  document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected", b.dataset.tab===t));
+  document.querySelectorAll("[data-panel]").forEach(p=>p.hidden = p.dataset.panel!==t);
 }
 const fmt = (x,d=1)=> (x==null||isNaN(x))? "-" : Number(x).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
 const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -531,7 +799,7 @@ const moreDefs = [
   {k:"lactNo",label:"Lactation number",type:"select",opts:[[1,"1st (primiparous, +20% maintenance)"],[2,"2nd (+10% maintenance)"],[3,"3rd or more"]]},
   {k:"age",label:"Age (months)",min:18,max:120,step:1},
   {k:"bwChange",label:"Body weight change (kg/day)",min:-1.5,max:1.5,step:0.05,hint:"negative = losing weight (early lactation)"},
-  {k:"dmiOverride",label:"DMI override (kg DM)",min:0,max:35,step:0.1,hint:"leave empty to use the INRA capacity",nullable:true,noslider:true},
+  {k:"dmiOverride",label:"Measured intake (kg DM)",min:0,max:35,step:0.1,hint:"leave empty to use the INRA intake capacity",nullable:true,noslider:true},
   {k:"neSource",label:"Feed energy (NEL) from",type:"select",opts:[["table","Table value (Mcal/lb x 2.2046)"],["formula","Course formula from TDN"]]},
   {k:"saltPct",label:"Salt (% of DMI)",min:0,max:1.5,step:0.05},
   {k:"herd",label:"Number of cows",min:1,max:5000,step:1,noslider:true},
@@ -555,92 +823,120 @@ function bindFields(root, defs){
       else if(v===""){ S[k] = d.nullable? null : S[k]; }
       else S[k] = +v;
       root.querySelectorAll(`[data-k="${k}"]`).forEach(o=>{ if(o!==el && o.type!=="select-one") o.value = S[k]==null?"":S[k]; });
-      update();
+      changed();
     });
   });
 }
 
-/* ---------- ratio / mode ---------- */
-const modeText = {
-  auto:"Keeps as much forage as possible (rule 4) and lets the concentrate cover what is missing: solves forage, energy and protein shares so energy and protein needs are met, within your forage limits.",
-  fixed:"You set the forage share (50/50 or 60/40). The protein concentrate is then balanced to meet the protein need exactly (Pearson square).",
-  manual:"The class method: you set the forage share and the concentrate is split exactly by your parts. Nothing is balanced for you."
-};
+/* ---------- how to build the ration ---------- */
 function renderRatio(){
-  document.querySelectorAll("#modeSeg button").forEach(b=>b.classList.toggle("on", b.dataset.mode===S.mode));
-  $("modeHelp").textContent = modeText[S.mode];
+  document.querySelectorAll("#modeSeg button").forEach(b=>{b.classList.toggle("on", b.dataset.mode===S.mode);b.setAttribute("aria-pressed", b.dataset.mode===S.mode)});
+  $("feedHelp").textContent = S.mode==="kg"
+    ? "Type the kg of dry matter of each feed, per cow per day."
+    : "Give each feed its % inside its group. Each group should add to 100%.";
   const r=$("ratioFields");
   if(S.mode==="auto"){
     r.innerHTML = `<div class="row2">
-      <div class="field" style="grid-template-columns:1fr"><label for="fmin">Forage min %</label><input type="number" id="fmin" value="${S.forageMin}" min="50" max="100" step="1"></div>
-      <div class="field" style="grid-template-columns:1fr"><label for="fmax">Forage max %</label><input type="number" id="fmax" value="${S.forageMax}" min="50" max="100" step="1"></div></div>`;
-    $("fmin").oninput=e=>{S.forageMin=Math.max(0,Math.min(100,+e.target.value||0));update()};
-    $("fmax").oninput=e=>{S.forageMax=Math.max(0,Math.min(100,+e.target.value||0));update()};
-  } else {
+      <div class="field" style="grid-template-columns:1fr"><label for="fmin">Forage at least (%)</label><input type="number" id="fmin" value="${S.forageMin}" min="50" max="100" step="1"></div>
+      <div class="field" style="grid-template-columns:1fr"><label for="fmax">Forage at most (%)</label><input type="number" id="fmax" value="${S.forageMax}" min="50" max="100" step="1"></div></div>`;
+    $("fmin").oninput=e=>{S.forageMin=Math.max(0,Math.min(100,+e.target.value||0));changed()};
+    $("fmax").oninput=e=>{S.forageMax=Math.max(0,Math.min(100,+e.target.value||0));changed()};
+  } else if(S.mode==="fixed"){
     r.innerHTML = `<div class="seg" id="fcSeg"><button type="button" data-f="50">50 / 50</button><button type="button" data-f="60">60 / 40</button></div>
-      <div class="field"><label for="ffix">Forage share (% of DM)</label><input type="number" id="ffix" value="${S.forageFixed}" step="1">
+      <div class="field"><label for="ffix">Forage (% of the ration)</label><input type="number" id="ffix" value="${S.forageFixed}" step="1">
       <input type="range" id="ffixR" min="30" max="100" step="1" value="${S.forageFixed}" aria-label="Forage share"></div>`;
-    const set=v=>{S.forageFixed=v;$("ffix").value=v;$("ffixR").value=v;markFC();update()};
     const markFC=()=>document.querySelectorAll("#fcSeg button").forEach(b=>b.classList.toggle("on",+b.dataset.f===+S.forageFixed));
+    const set=(v,from)=>{S.forageFixed=v;["ffix","ffixR"].forEach(id=>{if(id!==from)$(id).value=v});markFC();changed()};
     document.querySelectorAll("#fcSeg button").forEach(b=>b.onclick=()=>set(+b.dataset.f));
-    $("ffix").oninput=e=>set(+e.target.value); $("ffixR").oninput=e=>set(+e.target.value); markFC();
+    $("ffix").oninput=e=>set(+e.target.value,"ffix"); $("ffixR").oninput=e=>set(+e.target.value,"ffixR"); markFC();
+  } else {
+    r.innerHTML = `<button type="button" class="btn" id="classKg">Fill in the class ration (8 kg + 8 kg)</button>`;
+    $("classKg").onclick=()=>{ GROUPS.forEach(g=>S[g]=clone(DATA.CLASS_KG[g])); renderGroups(); changed(); };
   }
 }
-document.querySelectorAll("#modeSeg button").forEach(b=>b.onclick=()=>{S.mode=b.dataset.mode;renderRatio();update()});
+document.querySelectorAll("#modeSeg button").forEach(b=>b.onclick=()=>{
+  const to=b.dataset.mode; if(to===S.mode) return;
+  if(to==="kg"){ // start from the kg this ration currently gives
+    const kg={}; E.formulate(D,S).lines.forEach(l=>kg[l.feed.name]=Math.round(100*l.kgDM)/100);
+    GROUPS.forEach(g=>S[g]=S[g].map(([n])=>[n,kg[n]||0]));
+  } else if(S.mode==="kg") GROUPS.forEach(g=>S[g]=toPct(S[g]));
+  S.mode=to; renderRatio(); renderGroups(); changed();
+});
 
 /* ---------- feed groups ---------- */
 const groupsDef=[["forages","forage","Forage","var(--forage)"],["energy","energy","Energy concentrate","var(--energy)"],["protein","protein","Protein concentrate","var(--protein)"]];
 function renderGroups(){
+  const kg=S.mode==="kg";
   $("groups").innerHTML = groupsDef.map(([key,g,label,color])=>{
     const opts = D.FEEDS.filter(f=>f.group===g);
-    const rows = S[key].map(([name,parts],i)=>`<div class="feed-row">
+    const rows = S[key].map(([name,amt],i)=>`<div class="feed">
       <select data-g="${key}" data-i="${i}" data-t="name" aria-label="${label} feed">${opts.map(f=>`<option ${f.name===name?"selected":""}>${esc(f.name)}</option>`).join("")}</select>
-      <input type="number" min="0" step="0.5" value="${parts}" data-g="${key}" data-i="${i}" data-t="parts" aria-label="parts">
-      <button type="button" data-g="${key}" data-i="${i}" data-t="del" title="Remove">×</button></div>`).join("");
+      <div class="amt"><input type="number" min="0" step="any" value="${amt}" data-g="${key}" data-i="${i}" data-t="amt" aria-label="${esc(name)}, ${kg?"kg dry matter":"% of group"}">
+      <span>${kg?"kg DM":"%"}</span><span class="eq" data-eq="${key}:${i}"></span>
+      <button type="button" class="del" data-g="${key}" data-i="${i}" data-t="del" aria-label="Remove ${esc(name)}">×</button></div></div>`).join("");
     return `<div class="group"><div class="group-h"><b><span class="dot" style="background:${color}"></span>${label}</b>
-      <button type="button" class="add" data-g="${key}" data-t="add">+ add</button></div>${rows||'<p class="note">None selected.</p>'}</div>`;
+      <button type="button" class="add" data-g="${key}" data-t="add">+ add feed</button></div>${rows||'<p class="note">None selected.</p>'}
+      <div class="sum" data-sum="${key}"></div></div>`;
   }).join("");
   $("groups").querySelectorAll("[data-t]").forEach(el=>{
     const k=el.dataset.g, i=+el.dataset.i, t=el.dataset.t;
-    if(t==="name") el.onchange=()=>{S[k][i][0]=el.value;update()};
-    if(t==="parts") el.oninput=()=>{S[k][i][1]=+el.value||0;update()};
-    if(t==="del") el.onclick=()=>{S[k].splice(i,1);renderGroups();update()};
+    if(t==="name") el.onchange=()=>{S[k][i][0]=el.value;renderGroups();changed()};
+    if(t==="amt") el.oninput=()=>{S[k][i][1]=Math.max(0,+el.value||0);changed()};
+    if(t==="del") el.onclick=()=>{S[k].splice(i,1);renderGroups();changed()};
     if(t==="add") el.onclick=()=>{
-      const g=groupsDef.find(x=>x[0]===k)[1]; const used=S[k].map(r=>r[0]);
-      const f=D.FEEDS.find(x=>x.group===g && !used.includes(x.name)); S[k].push([f.name,1]); renderGroups(); update();
+      const g=groupsDef.find(x=>x[0]===k)[1], used=S[k].map(r=>r[0]);
+      const f=D.FEEDS.find(x=>x.group===g && !used.includes(x.name)); if(!f) return;
+      const room=Math.round(10*(100-total(S[k])))/10;
+      S[k].push([f.name, S.mode==="kg"? 1 : room>0.2? room : 10]); renderGroups(); changed();
     };
+  });
+  paintAmounts();
+}
+// The other unit next to each input: kg when typing %, % when typing kg.
+function paintAmounts(){
+  const kg=S.mode==="kg", all=GROUPS.reduce((s,g)=>s+total(S[g]),0);
+  GROUPS.forEach(g=>{
+    S[g].forEach(([n,v],i)=>{
+      const el=document.querySelector(`[data-eq="${g}:${i}"]`); if(!el) return;
+      const l=last && !stale && last.lines.find(x=>x.feed.name===n);
+      el.textContent = kg ? (all? `${fmt(100*v/all,1)}% of ration`:"") : l ? `= ${fmt(l.kgDM,2)} kg DM` : stale ? "kg after Calculate" : "";
+    });
+    const el=document.querySelector(`[data-sum="${g}"]`), t=total(S[g]); if(!el) return;
+    if(!S[g].length) el.innerHTML="";
+    else if(kg) el.innerHTML=`<span>Total ${fmt(t,2)} kg DM</span>`;
+    else if(Math.abs(t-100)<0.15) el.innerHTML=`<span class="ok">Adds to 100%</span>`;
+    else { el.innerHTML=`<span class="warn">Adds to ${fmt(t,1)}%, not 100%</span><button type="button" class="add">Make it 100%</button>`;
+      el.querySelector("button").onclick=()=>{ S[g]=toPct(S[g]); renderGroups(); changed(); }; }
   });
 }
 
 /* ---------- results ---------- */
 const GCOL={forage:"var(--forage)",energy:"var(--energy)",protein:"var(--protein)"};
 const stTxt={ok:"OK",warn:"High",fail:"Low"};
-let last=null;
 function update(){
-  save();
-  const r = E.formulate(D, S); last=r;
+  const S=C, r = E.formulate(D, C); last=r;
   const req=r.req, n=r.nutrients, byK=Object.fromEntries(n.map(x=>[x.key,x]));
   const kpi=(l,v,u,s,cls="")=>`<div class="kpi"><div class="l">${l}</div><div class="v ${cls}">${v}<small>${u}</small></div><div class="s">${s}</div></div>`;
   $("kpis").innerHTML =
-    kpi("Dry matter intake",fmt(req.dmi,1),"kg DM",req.dmiOverride?"your override":"INRA ingestion capacity")+
+    kpi("Dry matter",fmt(r.fedDM,1),"kg DM",`she can eat ${fmt(req.dmi,1)} kg${req.dmiOverride?" (measured)":""}`,r.fedDM>req.dmi*1.005?"fail":"")+
     kpi("Net energy",fmt(byK.NEL.sup,1),"Mcal",`need ${fmt(byK.NEL.req,1)} Mcal · ${fmt(100*byK.NEL.ratio,0)}%`,byK.NEL.status)+
     kpi("Crude protein",fmt(byK.CP.sup/1000,2),"kg",`need ${fmt(byK.CP.req/1000,2)} kg · ${fmt(100*byK.CP.ratio,0)}%`,byK.CP.status)+
     kpi("Total to feed",fmt(r.totals.kgFed,1),"kg as fed",`${fmt(r.totals.kgDM,1)} kg DM incl. additives`);
 
   const seg=[["Forage",r.f,"forage"],["Energy conc.",r.r,"energy"],["Protein conc.",r.q,"protein"]];
-  $("split").innerHTML = seg.map(([l,v,g])=>`<div style="flex-basis:${100*v}%;background:${GCOL[g]}">${v>0.08?`${l} ${fmt(100*v,0)}%`:""}</div>`).join("");
-  $("splitLegend").innerHTML = seg.map(([l,v,g])=>`<span><i class="dot" style="background:${GCOL[g]}"></i>${l}: ${fmt(100*v,1)}% of DM · ${fmt(v*req.dmi,2)} kg DM</span>`).join("")
+  $("split").innerHTML = seg.map(([l,v,g])=>`<div style="flex-basis:${100*v}%;background:${GCOL[g]}">${v>0.08?`<span><span class="lbl">${l} </span>${fmt(100*v,0)}%</span>`:""}</div>`).join("");
+  $("splitLegend").innerHTML = seg.map(([l,v,g])=>`<span><i class="dot" style="background:${GCOL[g]}"></i>${l}: ${fmt(100*v,1)}% of DM · ${fmt(v*r.fedDM,2)} kg DM</span>`).join("")
     + (r.notes.length?`<span class="warn">${esc(r.notes.join(" "))}</span>`:"");
 
   const lines=r.lines.filter(l=>l.kgDM>0.0005);
-  $("rationTbl").innerHTML = `<thead><tr><th>Feed</th><th>kg DM</th><th>DM %</th><th>kg as fed</th><th>% of DMI</th><th>CP g</th><th>NEL Mcal</th></tr></thead><tbody>`+
+  $("rationTbl").innerHTML = `<thead><tr><th>Feed</th><th>kg DM</th><th class="wide">DM %</th><th>kg as fed</th><th>% of ration</th><th class="wide">CP g</th><th class="wide">NEL Mcal</th></tr></thead><tbody>`+
     lines.map(l=>`<tr><td><div class="feedname"><span class="dot" style="background:${GCOL[l.group]}"></span>${esc(l.feed.name)}${l.overMax?` <span class="tag" style="background:var(--red-soft);color:var(--red)">above max ${l.feed.max}%</span>`:""}</div></td>
-      <td class="num">${fmt(l.kgDM,2)}</td><td class="num">${fmt(l.feed.dm,0)}${l.feed.dm_assumed?"*":""}</td><td class="num big">${fmt(l.kgFed,2)}</td>
-      <td class="num">${fmt(l.pctDMI,1)}</td><td class="num">${fmt(l.cpG,0)}</td><td class="num">${fmt(l.ne,2)}</td></tr>`).join("")+
+      <td class="num">${fmt(l.kgDM,2)}</td><td class="num wide">${fmt(l.feed.dm,0)}${l.feed.dm_assumed?"*":""}</td><td class="num big">${fmt(l.kgFed,2)}</td>
+      <td class="num">${fmt(l.pctDMI,1)}</td><td class="num wide">${fmt(l.cpG,0)}</td><td class="num wide">${fmt(l.ne,2)}</td></tr>`).join("")+
     r.additives.filter(a=>a.kg>0.0005).map(a=>`<tr><td><div class="feedname"><span class="dot" style="background:var(--muted)"></span>${esc(a.name)} <span class="note">${esc(a.why)}</span></div></td>
-      <td class="num">${fmt(a.kg,3)}</td><td class="num"></td><td class="num big">${fmt(a.kg,3)}</td><td class="num">${fmt(100*a.kg/req.dmi,2)}</td><td></td><td></td></tr>`).join("")+
-    `<tr><td><div class="feedname"><span class="dot" style="background:var(--muted)"></span>Vitamin premix <span class="note">to supply A ${fmt(req.vitA,0)} and D ${fmt(req.vitD,0)} thousand IU</span></div></td><td colspan="6" class="note" style="text-align:right">dose per premix label</td></tr>`+
-    `</tbody><tfoot><tr><td>Total per cow per day</td><td class="num">${fmt(r.totals.kgDM,2)}</td><td></td><td class="num">${fmt(r.totals.kgFed,2)}</td><td></td><td class="num">${fmt(r.sup.CP,0)}</td><td class="num">${fmt(r.sup.NEL,2)}</td></tr></tfoot>`;
+      <td class="num">${fmt(a.kg,3)}</td><td class="num wide"></td><td class="num big">${fmt(a.kg,3)}</td><td class="num">${fmt(100*a.kg/r.fedDM,2)}</td><td class="wide"></td><td class="wide"></td></tr>`).join("")+
+    `<tr><td><div class="feedname"><span class="dot" style="background:var(--muted)"></span>Vitamin premix <span class="note">to supply A ${fmt(req.vitA,0)} and D ${fmt(req.vitD,0)} thousand IU</span></div></td><td colspan="3" class="note" style="text-align:right">dose per premix label</td><td class="wide" colspan="3"></td></tr>`+
+    `</tbody><tfoot><tr><td>Total per cow per day</td><td class="num">${fmt(r.totals.kgDM,2)}</td><td class="wide"></td><td class="num">${fmt(r.totals.kgFed,2)}</td><td></td><td class="num wide">${fmt(r.sup.CP,0)}</td><td class="num wide">${fmt(r.sup.NEL,2)}</td></tr></tfoot>`;
   $("herdNote").innerHTML = (r.herd>1?`<b>Herd of ${r.herd}:</b> ${fmt(r.totals.kgFed*r.herd,0)} kg as fed per day, ${fmt(r.totals.kgFed*r.herd*30/1000,2)} t per 30 days. `:"")+
     `kg as fed = kg DM ÷ DM%. * concentrate DM% is an assumption, edit it in the feed library.`;
 
@@ -672,7 +968,73 @@ function update(){
     rowR("NEL",req.NEL,"Mcal",2)+rowR("CP",req.CP,"g",0)+rowR("RDP",req.RDP,"g",0)+rowR("UDP",req.UDP,"g",0)+rowR("TDN",req.TDN,"kg",2)+rowR("Ca",req.Ca,"g",0)+rowR("P",req.P,"g",0)+`</tbody>`;
   $("reqNote").textContent = `Growth allowance on maintenance: ×${req.gf}. ICAR pregnancy band: ${req.pregBand||"none"} (month ${fmt(req.gestMonth,1)}). `+
     `Ration targets per kg DM: ${fmt(r.eT,2)} Mcal NEL and ${fmt(r.cT/10,1)}% CP. Fat in ration: ${fmt(r.fatPct,1)}% of DM.`;
+  renderVerdict(r); renderScen(); renderEnergy();
 }
+
+const shortOf = r => r.nutrients.filter(x=>x.status==="fail").map(x=>`${x.key==="NEL"?"energy":x.key} ${fmt(100*x.ratio,0)}%`);
+function renderVerdict(r){
+  const low=shortOf(r), bad=r.rules.filter(x=>x.status==="fail"), tooMuch=r.fedDM>r.req.dmi*1.005, over=r.lines.some(l=>l.overMax);
+  const ne=r.nutrients[0], cls = low.length||bad.length||tooMuch ? "fail" : r.nutrients.some(x=>x.status==="warn")||over ? "warn" : "ok";
+  const head = tooMuch ? "Too much feed: she cannot eat all of it" : ne.status==="fail" ? `Not enough energy: ${fmt(ne.req-ne.sup,1)} Mcal short`
+    : low.length ? "Some needs are not covered" : bad.length ? "A feeding rule is broken" : cls==="warn" ? "Her needs are covered, but something is too high" : "This ration covers her needs";
+  const bits=[];
+  if(low.length) bits.push("Low: "+low.join(", ")+".");
+  if(bad.length) bits.push("Rule broken: "+bad.map(x=>x.title.toLowerCase()).join(", ")+".");
+  if(over) bits.push("A feed is above its maximum share.");
+  if(cls!=="ok") bits.push("See What to adjust, or try one of the 3 scenarios.");
+  $("verdict").className="verdict "+cls;
+  $("verdict").innerHTML=`<b>${head}</b><p>${esc(bits.join(" ")||"All needs are met and the four rules are respected.")}</p>`;
+}
+
+function renderScen(){
+  lastScen=E.scenarios(D,C);
+  const gap=r=>r.nutrients.reduce((s,x)=>s+({NEL:2,CP:1,UDP:1,RDP:1,TDN:1}[x.key]||0)*Math.max(0,1-x.ratio),0);
+  const best=lastScen.filter(s=>s.result).sort((a,b)=>gap(a.result)-gap(b.result))[0];
+  $("scens").innerHTML=lastScen.map((s,i)=>{
+    const r=s.result;
+    if(!r) return `<div class="scen"><h3>${s.def.id}. ${esc(s.def.title)}</h3><p class="note">${esc(s.def.why)}</p><p>No ration respects the rules with these feeds. Add a forage and a concentrate.</p></div>`;
+    const low=shortOf(r);
+    return `<div class="scen ${s===best?"best":""}"><h3>${s.def.id}. ${esc(s.def.title)}</h3><p class="note" style="margin:0">${esc(s.def.why)}</p>
+      <div class="fit"><span class="pill ${low.length?"fail":"ok"}">${low.length?"Low: "+low.join(", "):"Covers her needs"}</span>${s===best?'<span class="pill ok">Closest to her needs</span>':""}</div>
+      <div class="split">${[[r.f,"forage"],[r.r,"energy"],[r.q,"protein"]].map(([v,g])=>`<div style="flex-basis:${100*v}%;background:${GCOL[g]}">${v>0.12?fmt(100*v,0)+"%":""}</div>`).join("")}</div>
+      <table><thead><tr><th>Feed</th><th>kg DM</th><th>kg as fed</th><th>%</th></tr></thead><tbody>${r.lines.map(l=>`<tr><td><span class="dot" style="background:${GCOL[l.group]}"></span> ${esc(l.feed.name)}</td><td class="num">${fmt(l.kgDM,2)}</td><td class="num big">${fmt(l.kgFed,2)}</td><td class="num">${fmt(l.pctDMI,0)}</td></tr>`).join("")}</tbody>
+      <tfoot><tr><td>Total</td><td class="num">${fmt(r.sup.dm,2)}</td><td class="num">${fmt(r.sup.fed,2)}</td><td></td></tr></tfoot></table>
+      <div class="chips">${r.nutrients.map(x=>`<span class="pill ${x.status}">${x.key} ${fmt(100*x.ratio,0)}%</span>`).join("")}<span class="pill ${r.rules[1].status}">Fat ${fmt(r.fatPct,1)}%</span></div>
+      <p class="note" style="margin-top:0">Add: ${r.additives.filter(a=>a.kg>0.0005).map(a=>`${esc(a.name)} ${fmt(1000*a.kg,0)} g`).join(", ")}.</p>
+      <button type="button" class="btn" data-use="${i}">Use this ration</button></div>`;
+  }).join("");
+  $("scens").querySelectorAll("[data-use]").forEach(b=>b.onclick=()=>{
+    const x=lastScen[+b.dataset.use].input; GROUPS.forEach(g=>S[g]=clone(x[g])); S.mode="kg";
+    renderRatio(); renderGroups(); calculate(); showTab("ration"); $("results").scrollIntoView({behavior:"smooth"});
+  });
+}
+$("copyScen").onclick=()=>{
+  const kg=lastScen.map(s=>s.input?Object.fromEntries(GROUPS.flatMap(g=>s.input[g])):{});
+  const rows=D.FEEDS.map(f=>f.name).filter(n=>kg.some(k=>k[n])).map(n=>[n,...kg.map(k=>k[n]||"")]);
+  while(rows.length<26) rows.push(["","","",""]);
+  const fail=()=>$("copyMsg").textContent="Your browser blocked copying.";
+  try{ navigator.clipboard.writeText(rows.map(r=>r.join("\t")).join("\r\n")).then(
+    ()=>$("copyMsg").textContent="Copied. Set the same cow on the Controller sheet, then paste on cell A6 of the Scenarios sheet.", fail); }catch(e){ fail(); }
+};
+
+function renderEnergy(){
+  const given=+C.energyFixed>0, x=E.fromEnergy(D,C,given? +C.energyFixed : last.sup.NEL);
+  $("eIn").value = given ? C.energyFixed : ""; $("eIn").placeholder=`${fmt(last.sup.NEL,1)} (this ration)`;
+  const w=x.bwChange, still=Math.abs(w)<0.005;
+  $("answers").innerHTML=`<div class="answer"><p>If her weight change stays at ${fmt(C.bwChange,2)} kg per day</p><div class="big">${fmt(x.milk,1)} kg milk</div><p>${x.belowMaintenance?"This energy does not even cover maintenance.":`per day, instead of ${fmt(C.milk,1)} kg.`}</p></div>
+    <div class="answer"><p>If she keeps giving ${fmt(C.milk,1)} kg milk</p><div class="big">${still?"Stable weight":`${w<0?"Loses":"Gains"} ${fmt(Math.abs(w),2)} kg`}</div><p>${still?"The energy matches her needs.":"of body weight per day."}${Math.abs(w)>1.5?" That is not realistic for long.":""}</p></div>`;
+  const cols=[[x.now,C.milk,C.bwChange],[x.byMilk,x.milk,C.bwChange],[x.byWeight,C.milk,w]];
+  const tr=(l,f,d)=>`<tr><td>${l}</td>${cols.map((c,i)=>`<td class="num ${i?"big":""}">${fmt(f(c),d)}</td>`).join("")}</tr>`;
+  $("eTbl").innerHTML=`<thead><tr><th>Needs per day</th><th>Cow as entered</th><th>Solved for milk</th><th>Solved for weight</th></tr></thead><tbody>`+
+    tr("Milk, kg",c=>c[1],1)+tr("Weight change, kg",c=>c[2],2)+tr("Energy NEL, Mcal",c=>c[0].NEL.total,1)+tr("Crude protein, g",c=>c[0].CP.total,0)+
+    tr("RDP, g",c=>c[0].RDP.total,0)+tr("UDP, g",c=>c[0].UDP.total,0)+tr("TDN, kg",c=>c[0].TDN.total,1)+tr("Calcium, g",c=>c[0].Ca.total,0)+tr("Phosphorus, g",c=>c[0].P.total,0)+
+    tr("Intake capacity, kg DM",c=>c[0].dmi,1)+tr("Energy per kg DM, Mcal",c=>c[0].NEL.total/c[0].dmi,2)+tr("Protein, % of DM",c=>c[0].CP.total/c[0].dmi/10,1)+`</tbody>`;
+  $("eNote").textContent=`Energy used: ${fmt(x.E,2)} Mcal${given?"":" (what the calculated ration supplies; type another number to change it)"}. Milk costs ${fmt(x.perKgMilk,2)} Mcal per kg at ${fmt(C.fat,1)}% fat. 1 kg of weight gained costs 5.11 Mcal, 1 kg lost gives 4.92 Mcal (Table A-6).`;
+}
+const runEnergy=()=>{ const v=$("eIn").value; S.energyFixed = v===""? null : +v; calculate(); };
+$("eBtn").onclick=runEnergy;
+$("eIn").oninput=()=>{ const v=$("eIn").value; S.energyFixed = v===""? null : +v; };
+$("eIn").onkeydown=e=>{ if(e.key==="Enter") runEnergy(); };
 
 /* ---------- feed library ---------- */
 function renderLib(){
@@ -682,19 +1044,19 @@ function renderLib(){
     D.FEEDS.filter(f=>f.name.toLowerCase().includes(q)).map(f=>`<tr><td>${esc(f.name)}</td><td>${f.group}</td>`+
       cols.map(([k])=>k==="dm"?`<td><input type="number" value="${f.dm}" data-feed="${esc(f.name)}" step="1" min="1" max="100">${f.dm_assumed?"*":""}</td>`:`<td class="num">${f[k]==null?"-":f[k]}</td>`).join("")+`</tr>`).join("")+`</tbody>`;
   $("libTbl").querySelectorAll("input").forEach(el=>el.oninput=()=>{
-    const v=+el.value; if(v>0&&v<=100){ D.FEED_INDEX[el.dataset.feed].dm=v; S.dmEdits=S.dmEdits||{}; S.dmEdits[el.dataset.feed]=v; update(); }
+    const v=+el.value; if(v>0&&v<=100){ D.FEED_INDEX[el.dataset.feed].dm=v; S.dmEdits=S.dmEdits||{}; S.dmEdits[el.dataset.feed]=v; changed(); }
   });
 }
 $("libSearch").oninput=renderLib;
 
 /* ---------- misc ---------- */
-$("hg").oninput=()=>{ const cm=+$("hg").value; $("hgOut").innerHTML = cm>0? `≈ <b>${fmt(E.heartGirthToKg(D,cm),0)} kg</b> <button type="button" class="add" id="useHg">use</button>`:""; const u=$("useHg"); if(u) u.onclick=()=>{S.bw=Math.round(E.heartGirthToKg(D,cm));renderAll()}; };
+$("hg").oninput=()=>{ const cm=+$("hg").value; $("hgOut").innerHTML = cm>0? `≈ <b>${fmt(E.heartGirthToKg(D,cm),0)} kg</b> <button type="button" class="add" id="useHg">use</button>`:""; const u=$("useHg"); if(u) u.onclick=()=>{S.bw=Math.round(E.heartGirthToKg(D,cm));bindFields($("cowFields"),cowDefs);changed()}; };
 $("resetBtn").onclick=()=>{ S=clone(DEF); D.FEEDS.forEach(f=>{ const o=DATA.FEEDS.find(x=>x.name===f.name); f.dm=o.dm; }); renderAll(); };
 $("csvBtn").onclick=()=>{
   if(!last) return; const r=last;
-  const rows=[["Feed","Group","kg DM","DM %","kg as fed","% of DMI","CP g","NEL Mcal"]];
+  const rows=[["Feed","Group","kg DM","DM %","kg as fed","% of ration","CP g","NEL Mcal"]];
   r.lines.filter(l=>l.kgDM>0.0005).forEach(l=>rows.push([l.feed.name,l.group,l.kgDM.toFixed(3),l.feed.dm,l.kgFed.toFixed(3),l.pctDMI.toFixed(1),l.cpG.toFixed(0),l.ne.toFixed(2)]));
-  r.additives.filter(a=>a.kg>0.0005).forEach(a=>rows.push([a.name,"additive",a.kg.toFixed(3),"",a.kg.toFixed(3),(100*a.kg/r.req.dmi).toFixed(2),"",""]));
+  r.additives.filter(a=>a.kg>0.0005).forEach(a=>rows.push([a.name,"additive",a.kg.toFixed(3),"",a.kg.toFixed(3),(100*a.kg/r.fedDM).toFixed(2),"",""]));
   rows.push(["TOTAL","",r.totals.kgDM.toFixed(3),"",r.totals.kgFed.toFixed(3),"",r.sup.CP.toFixed(0),r.sup.NEL.toFixed(2)]);
   rows.push([]); rows.push(["Nutrient","Required","Supplied","% of need"]);
   r.nutrients.forEach(x=>rows.push([x.label+" ("+x.unit+")",x.req.toFixed(1),x.sup.toFixed(1),(100*x.ratio).toFixed(0)]));
@@ -706,8 +1068,12 @@ $("themeBtn").onclick=()=>{ const r=document.documentElement; const dark=r.datas
 function renderAll(){
   if(S.dmEdits) Object.entries(S.dmEdits).forEach(([k,v])=>{ if(D.FEED_INDEX[k]) D.FEED_INDEX[k].dm=v; });
   bindFields($("cowFields"),cowDefs); bindFields($("moreFields"),moreDefs);
-  renderRatio(); renderGroups(); renderLib(); $("hg").oninput(); update();
+  renderRatio(); renderGroups(); renderLib(); $("hg").oninput(); calculate();
 }
+$("calcBtn").onclick=()=>calculate(true);
+document.querySelector(".controls").addEventListener("keydown",e=>{ if(e.key==="Enter" && e.target.tagName==="INPUT" && e.target.id!=="hg"){ e.preventDefault(); calculate(true); } });
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+showTab("ration");
 renderAll();
 })();
 </script>

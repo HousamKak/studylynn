@@ -13,6 +13,7 @@ Built from the course *Nutrition des Ruminants* (Prof. Chadi Hosri). Two tools, 
 | `engine.js` | Calculation engine used by the web page |
 | `template.html` | Web page UI |
 | `build_xlsx.py` | Builds the workbook with formulas |
+| `scenarios_cli.cjs` | Computes the three scenarios for the default cow (prefills the workbook) |
 | `build.py` | Rebuilds both outputs: `python build.py` |
 
-Change a table value in `data.py`, run `python build.py`, and both tools update. The web engine and the Excel formulas were cross-checked on five scenarios and give identical results.
+Change a table value in `data.py`, run `python build.py`, and both tools update. The web engine and the Excel formulas were cross-checked on several cows and give identical results.

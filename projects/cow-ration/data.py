@@ -226,9 +226,36 @@ DEFAULTS = {
     "gestWeek": 9, "age": 40, "bwChange": 0.0,
     "mode": "auto", "forageFixed": 60, "forageMin": 50, "forageMax": 70,
     "dmiOverride": None, "neSource": "table", "saltPct": 0.5, "herd": 1,
-    "forages": [["Alfalfa hay, early bloom", 4], ["Corn silage, average in grain", 3],
-                ["Straw, wheat", 1]],
-    "energy": [["Corn, shelled, ground", 2], ["Barley", 2], ["Wheat bran", 2],
-               ["Cottonseed, fuzzy (whole)", 1]],
+    # % of each group (DM basis). Same proportions as the class ration below.
+    "forages": [["Alfalfa hay, early bloom", 50], ["Corn silage, average in grain", 37.5],
+                ["Straw, wheat", 12.5]],
+    "energy": [["Corn, shelled, ground", 28.6], ["Barley", 28.6], ["Wheat bran", 28.6],
+               ["Cottonseed, fuzzy (whole)", 14.2]],
+    "protein": [["Soybean meal (48)", 100]],
+}
+
+# Handwritten class ration (notes p.21): kg DM for a 16 kg DMI, 8 forage + 8 concentrate.
+CLASS_KG = {
+    "forages": [["Alfalfa hay, early bloom", 4], ["Corn silage, average in grain", 3], ["Straw, wheat", 1]],
+    "energy": [["Corn, shelled, ground", 2], ["Barley", 2], ["Wheat bran", 2], ["Cottonseed, fuzzy (whole)", 1]],
     "protein": [["Soybean meal (48)", 1]],
 }
+
+# Three alternative rations computed for every cow. "own" uses the feeds the user selected.
+# min = smallest % of the ration DM for that feed (keeps the named base feed in the ration).
+SCENARIOS = [
+    {"id": "A", "title": "Your feeds", "own": True, "forageMin": 50,
+     "why": "The feeds you selected, with the amounts rebalanced. At least 50% forage."},
+    {"id": "B", "title": "Corn silage based", "forageMin": 50,
+     "why": "Corn silage first, some alfalfa hay for fiber. At least 50% forage.",
+     "min": {"Corn silage, high in grain": 20, "Alfalfa hay, early bloom": 10},
+     "feeds": ["Corn silage, high in grain", "Alfalfa hay, early bloom", "Straw, wheat",
+               "Corn, shelled, ground", "Barley", "Wheat bran", "Cottonseed, fuzzy (whole)",
+               "Soybean meal (48)", "Corn gluten meal"]},
+    {"id": "C", "title": "Alfalfa hay based, 60/40", "forageMin": 60,
+     "why": "Alfalfa hay first, at the better 60/40 ratio.",
+     "min": {"Alfalfa hay, early vegetative": 20},
+     "feeds": ["Alfalfa hay, early vegetative", "Corn silage, average in grain", "Straw, barley",
+               "Sorghum (milo)", "Wheat", "Beet pulp, plain", "Fat (bypass/added fat)",
+               "Soybeans, heated", "Distillers grain, corn"]},
+]
