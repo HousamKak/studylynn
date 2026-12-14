@@ -162,7 +162,11 @@ main{scroll-margin-top:8px}
 .scens{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px}
 @media (max-width:1240px){.scens{grid-template-columns:minmax(0,1fr)}}
 .scen{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg);display:flex;flex-direction:column;min-width:0}
-.scen.best{border:2px solid var(--green)}
+.energyline{font-size:13px;margin:2px 0 8px}
+.eatmore{background:var(--amber-soft);border-radius:10px;padding:8px 10px;margin:10px 0 0;font-size:12.5px}
+.sect{font:600 17px Fraunces,Georgia,serif;margin:20px 0 10px}
+.seg button:disabled{opacity:.4;cursor:default}
+.verdict .btn{margin-top:10px}
 .scen h3{font:600 18px Fraunces,Georgia,serif;margin:0 0 4px}
 .scen .fit{margin:8px 0;display:flex;flex-wrap:wrap;gap:5px}
 .scen td,.scen th{padding:6px 3px;font-size:12.5px;white-space:normal}
@@ -299,7 +303,7 @@ main{scroll-margin-top:8px}
       <section data-panel="scen">
         <div class="card">
           <h2>Three scenarios for this cow</h2>
-          <p class="note" style="margin-top:-6px">Same cow, three different rations. Each one is optimised to cover her needs while keeping the four rules and the maximum % of each feed.</p>
+          <p class="note" style="margin-top:-6px">Three rations that cover all of her energy. They are chosen from all the course feeds, not from your selection, and they keep the four rules and the maximum % of each feed.</p>
           <div class="scens" id="scens"></div>
           <p class="note"><button type="button" class="btn" id="copyScen">Copy for Excel</button> <span id="copyMsg">Paste on cell A6 of the Scenarios sheet.</span></p>
           <p class="note">Straw is limited to 40% of the ration (practical limit, not from the course).</p>
@@ -309,12 +313,16 @@ main{scroll-margin-top:8px}
       <section data-panel="energy">
         <div class="card">
           <h2>Energy fixed: work backwards</h2>
-          <p class="note" style="margin-top:-6px">Give the energy she receives. The calculator finds the milk it can pay for, then every other need.</p>
+          <p class="note" style="margin-top:-6px">Give the energy she receives. The calculator finds the milk it can pay for, her other needs, and what to feed.</p>
           <div class="energy-in">
             <label for="eIn">Energy she receives (Mcal NEL per day)<input type="number" id="eIn" step="0.1" min="0"></label>
             <button type="button" class="calc" id="eBtn">Calculate</button>
           </div>
           <div class="answers" id="answers"></div>
+          <h3 class="sect">What to feed her for this energy</h3>
+          <div class="seg" id="eSeg"><button type="button" data-e="milk"></button><button type="button" data-e="weight"></button></div>
+          <div class="scens" id="eScens"></div>
+          <h3 class="sect">Her needs at this energy</h3>
           <div class="tbl-wrap"><table class="breakdown" id="eTbl"></table></div>
           <p class="note" id="eNote"></p>
         </div>
@@ -535,7 +543,7 @@ function update(){
   const req=r.req, n=r.nutrients, byK=Object.fromEntries(n.map(x=>[x.key,x]));
   const kpi=(l,v,u,s,cls="")=>`<div class="kpi"><div class="l">${l}</div><div class="v ${cls}">${v}<small>${u}</small></div><div class="s">${s}</div></div>`;
   $("kpis").innerHTML =
-    kpi("Dry matter",fmt(r.fedDM,1),"kg DM",`she can eat ${fmt(req.dmi,1)} kg${req.dmiOverride?" (measured)":""}`,r.fedDM>req.dmi*1.005?"fail":"")+
+    kpi("Dry matter",fmt(r.fedDM,1),"kg DM",`she can eat ${fmt(req.dmi,1)} kg${req.dmiOverride?" (measured)":""}`,r.fedDM>req.dmi*1.02?"fail":"")+
     kpi("Net energy",fmt(byK.NEL.sup,1),"Mcal",`need ${fmt(byK.NEL.req,1)} Mcal · ${fmt(100*byK.NEL.ratio,0)}%`,byK.NEL.status)+
     kpi("Crude protein",fmt(byK.CP.sup/1000,2),"kg",`need ${fmt(byK.CP.req/1000,2)} kg · ${fmt(100*byK.CP.ratio,0)}%`,byK.CP.status)+
     kpi("Total to feed",fmt(r.totals.kgFed,1),"kg as fed",`${fmt(r.totals.kgDM,1)} kg DM incl. additives`);
@@ -590,41 +598,43 @@ function update(){
 
 const shortOf = r => r.nutrients.filter(x=>x.status==="fail").map(x=>`${x.key==="NEL"?"energy":x.key} ${fmt(100*x.ratio,0)}%`);
 function renderVerdict(r){
-  const low=shortOf(r), bad=r.rules.filter(x=>x.status==="fail"), tooMuch=r.fedDM>r.req.dmi*1.005, over=r.lines.some(l=>l.overMax);
+  const low=shortOf(r), bad=r.rules.filter(x=>x.status==="fail"), tooMuch=r.fedDM>r.req.dmi*1.02, over=r.lines.some(l=>l.overMax);
   const ne=r.nutrients[0], cls = low.length||bad.length||tooMuch ? "fail" : r.nutrients.some(x=>x.status==="warn")||over ? "warn" : "ok";
-  const head = tooMuch ? "Too much feed: she cannot eat all of it" : ne.status==="fail" ? `Not enough energy: ${fmt(ne.req-ne.sup,1)} Mcal short`
+  const head = tooMuch ? `${fmt(r.fedDM,1)} kg is more than the table says she can eat (${fmt(r.req.dmi,1)} kg)` : ne.status==="fail" ? `Not enough energy: ${fmt(ne.req-ne.sup,1)} Mcal short`
     : low.length ? "Some needs are not covered" : bad.length ? "A feeding rule is broken" : cls==="warn" ? "Her needs are covered, but something is too high" : "This ration covers her needs";
   const bits=[];
   if(low.length) bits.push("Low: "+low.join(", ")+".");
   if(bad.length) bits.push("Rule broken: "+bad.map(x=>x.title.toLowerCase()).join(", ")+".");
   if(over) bits.push("A feed is above its maximum share.");
-  if(cls!=="ok") bits.push("See What to adjust, or try one of the 3 scenarios.");
+  if(cls!=="ok") bits.push("See What to adjust below.");
   $("verdict").className="verdict "+cls;
-  $("verdict").innerHTML=`<b>${head}</b><p>${esc(bits.join(" ")||"All needs are met and the four rules are respected.")}</p>`;
+  $("verdict").innerHTML=`<span class="note">The ration from your feeds</span><b>${head}</b><p>${esc(bits.join(" ")||"All needs are met and the four rules are respected.")}</p>`+(low.length?`<button type="button" class="btn" id="goScen">See 3 rations that cover her needs</button>`:"");
+  if($("goScen")) $("goScen").onclick=()=>{ showTab("scen"); $("tabs").scrollIntoView({behavior:"smooth"}); };
 }
 
-function renderScen(){
-  lastScen=E.scenarios(D,C);
-  const gap=r=>r.nutrients.reduce((s,x)=>s+({NEL:2,CP:1,UDP:1,RDP:1,TDN:1}[x.key]||0)*Math.max(0,1-x.ratio),0);
-  const best=lastScen.filter(s=>s.result).sort((a,b)=>gap(a.result)-gap(b.result))[0];
-  $("scens").innerHTML=lastScen.map((s,i)=>{
+// Three ration cards for a cow. onUse(input) loads one into the form.
+function scenCards(box, list, label, onUse){
+  box.innerHTML=list.map((s,i)=>{
     const r=s.result;
-    if(!r) return `<div class="scen"><h3>${s.def.id}. ${esc(s.def.title)}</h3><p class="note">${esc(s.def.why)}</p><p>No ration respects the rules with these feeds. Add a forage and a concentrate.</p></div>`;
-    const low=shortOf(r);
-    return `<div class="scen ${s===best?"best":""}"><h3>${s.def.id}. ${esc(s.def.title)}</h3><p class="note" style="margin:0">${esc(s.def.why)}</p>
-      <div class="fit"><span class="pill ${low.length?"fail":"ok"}">${low.length?"Low: "+low.join(", "):"Covers her needs"}</span>${s===best?'<span class="pill ok">Closest to her needs</span>':""}</div>
+    if(!r) return `<div class="scen"><h3>${s.def.id}. ${esc(s.def.title)}</h3><p>No ration found for this cow.</p></div>`;
+    const low=shortOf(r), more=r.fedDM>r.req.dmi*1.02;
+    return `<div class="scen"><h3>${s.def.id}. ${esc(s.def.title)}</h3><p class="note" style="margin:0">${esc(s.def.why)}</p>
+      <div class="fit"><span class="pill ${low.length?"fail":"ok"}">${low.length?"Low: "+low.join(", "):"Covers her needs"}</span></div>
+      <div class="energyline"><b>${fmt(r.sup.NEL,1)} Mcal</b> of ${fmt(r.req.NEL.total,1)} needed</div>
       <div class="split">${[[r.f,"forage"],[r.r,"energy"],[r.q,"protein"]].map(([v,g])=>`<div style="flex-basis:${100*v}%;background:${GCOL[g]}">${v>0.12?fmt(100*v,0)+"%":""}</div>`).join("")}</div>
       <table><thead><tr><th>Feed</th><th>kg DM</th><th>kg as fed</th><th>%</th></tr></thead><tbody>${r.lines.map(l=>`<tr><td><span class="dot" style="background:${GCOL[l.group]}"></span> ${esc(l.feed.name)}</td><td class="num">${fmt(l.kgDM,2)}</td><td class="num big">${fmt(l.kgFed,2)}</td><td class="num">${fmt(l.pctDMI,0)}</td></tr>`).join("")}</tbody>
       <tfoot><tr><td>Total</td><td class="num">${fmt(r.sup.dm,2)}</td><td class="num">${fmt(r.sup.fed,2)}</td><td></td></tr></tfoot></table>
+      ${more?`<p class="eatmore">She must eat ${fmt(r.fedDM,1)} kg DM for this. The INRA table says about ${fmt(r.req.dmi,1)} kg.</p>`:""}
       <div class="chips">${r.nutrients.map(x=>`<span class="pill ${x.status}">${x.key} ${fmt(100*x.ratio,0)}%</span>`).join("")}<span class="pill ${r.rules[1].status}">Fat ${fmt(r.fatPct,1)}%</span></div>
       <p class="note" style="margin-top:0">Add: ${r.additives.filter(a=>a.kg>0.0005).map(a=>`${esc(a.name)} ${fmt(1000*a.kg,0)} g`).join(", ")}.</p>
-      <button type="button" class="btn" data-use="${i}">Use this ration</button></div>`;
+      <button type="button" class="btn" data-use="${i}">${label}</button></div>`;
   }).join("");
-  $("scens").querySelectorAll("[data-use]").forEach(b=>b.onclick=()=>{
-    const x=lastScen[+b.dataset.use].input; GROUPS.forEach(g=>S[g]=clone(x[g])); S.mode="kg";
-    renderRatio(); renderGroups(); calculate(); showTab("ration"); $("results").scrollIntoView({behavior:"smooth"});
+  box.querySelectorAll("[data-use]").forEach(b=>b.onclick=()=>{
+    onUse(list[+b.dataset.use].input); renderAll(); showTab("ration"); $("results").scrollIntoView({behavior:"smooth"});
   });
 }
+const takeFeeds = x => { GROUPS.forEach(g=>S[g]=clone(x[g])); S.mode="kg"; };
+function renderScen(){ lastScen=E.scenarios(D,C); scenCards($("scens"), lastScen, "Use this ration", takeFeeds); }
 $("copyScen").onclick=()=>{
   const kg=lastScen.map(s=>s.input?Object.fromEntries(GROUPS.flatMap(g=>s.input[g])):{});
   const rows=D.FEEDS.map(f=>f.name).filter(n=>kg.some(k=>k[n])).map(n=>[n,...kg.map(k=>k[n]||"")]);
@@ -634,12 +644,26 @@ $("copyScen").onclick=()=>{
     ()=>$("copyMsg").textContent="Copied. Set the same cow on the Controller sheet, then paste on cell A6 of the Scenarios sheet.", fail); }catch(e){ fail(); }
 };
 
+let eCase="milk";
 function renderEnergy(){
   const given=+C.energyFixed>0, x=E.fromEnergy(D,C,given? +C.energyFixed : last.sup.NEL);
   $("eIn").value = given ? C.energyFixed : ""; $("eIn").placeholder=`${fmt(last.sup.NEL,1)} (this ration)`;
   const w=x.bwChange, still=Math.abs(w)<0.005;
   $("answers").innerHTML=`<div class="answer"><p>If her weight change stays at ${fmt(C.bwChange,2)} kg per day</p><div class="big">${fmt(x.milk,1)} kg milk</div><p>${x.belowMaintenance?"This energy does not even cover maintenance.":`per day, instead of ${fmt(C.milk,1)} kg.`}</p></div>
     <div class="answer"><p>If she keeps giving ${fmt(C.milk,1)} kg milk</p><div class="big">${still?"Stable weight":`${w<0?"Loses":"Gains"} ${fmt(Math.abs(w),2)} kg`}</div><p>${still?"The energy matches her needs.":"of body weight per day."}${Math.abs(w)>1.5?" That is not realistic for long.":""}</p></div>`;
+  // suggested food: three rations that supply exactly this energy
+  const r1=v=>Math.round(v*100)/100;
+  const cow={ milk:{milk:r1(x.milk),bwChange:+C.bwChange||0}, weight:{milk:+C.milk,bwChange:r1(w)} };
+  if(x.belowMaintenance) eCase="weight";
+  const seg=$("eSeg").children;
+  seg[0].textContent=`${fmt(x.milk,1)} kg milk, weight as entered`; seg[0].disabled=x.belowMaintenance;
+  seg[1].textContent=`${fmt(C.milk,1)} kg milk, ${still?"stable weight":`${w<0?"loses":"gains"} ${fmt(Math.abs(w),2)} kg/day`}`;
+  const paint=()=>{
+    [...seg].forEach(b=>b.classList.toggle("on",b.dataset.e===eCase));
+    scenCards($("eScens"), E.scenarios(D,Object.assign({},C,cow[eCase])), "Use this cow and ration", inp=>{ takeFeeds(inp); Object.assign(S,cow[eCase],{energyFixed:null}); });
+  };
+  [...seg].forEach(b=>b.onclick=()=>{ eCase=b.dataset.e; paint(); });
+  paint();
   const cols=[[x.now,C.milk,C.bwChange],[x.byMilk,x.milk,C.bwChange],[x.byWeight,C.milk,w]];
   const tr=(l,f,d)=>`<tr><td>${l}</td>${cols.map((c,i)=>`<td class="num ${i?"big":""}">${fmt(f(c),d)}</td>`).join("")}</tr>`;
   $("eTbl").innerHTML=`<thead><tr><th>Needs per day</th><th>Cow as entered</th><th>Solved for milk</th><th>Solved for weight</th></tr></thead><tbody>`+

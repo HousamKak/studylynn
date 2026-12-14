@@ -3,7 +3,7 @@
 ## Where we stand (2026-12-15)
 - study.lynnhamad.com: the study app in `src/`.
 - projects.lynnhamad.com: static site in `projects/`. First project: the dairy cow ration calculator (`projects/cow-ration/`).
-- Calculator: inputs apply only on Calculate; feeds in % of group or kg DM (no "parts"); 3 optimised scenarios per cow; Energy fixed (inverse) tab; same math in the Excel file.
+- Calculator: inputs apply only on Calculate; feeds in % of group or kg DM (no "parts"); 3 scenarios per cow from all course feeds, always meeting 100% of energy (intake above the INRA capacity is flagged); Energy fixed (inverse) tab with suggested rations; same math in the Excel file.
 
 ## Running
 Nothing local. Both sites are static.

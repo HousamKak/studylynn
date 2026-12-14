@@ -199,7 +199,7 @@
       { id: 1, title: "Forage : concentrate", detail: `Forage ${(100 * f).toFixed(0)}% / concentrate ${(100 * (1 - f)).toFixed(0)}% of DM. Minimum 50% forage; 60/40 is better.`,
         status: f < 0.5 - 1e-6 ? "fail" : f < 0.6 - 1e-6 ? "warn" : "ok" },
       { id: 2, title: "Fat at most 5% of DM", detail: `Ration fat = ${fatPct.toFixed(1)}% of DM.`,
-        status: fatPct > 5 ? "fail" : fatPct > 4.5 ? "warn" : "ok" },
+        status: fatPct > 5 ? "fail" : "ok" },
       { id: 3, title: "Diverse starch sources", detail: starchFeeds.length
           ? `${starchFeeds.length} starch source(s): ${starchFeeds.map(l => l.feed.name + (l.feed.starch === "F" ? " (fast)" : " (slow)")).join(", ")}.`
           : "No starch grain in the concentrate.",
@@ -219,7 +219,7 @@
     ].map(n => ({ ...n, ratio: pct(n.sup, n.req), status: status(pct(n.sup, n.req), 0.95, n.hi || 1.10) }));
 
     const tips = [];
-    if (kgMode && sup.dm > dmi * 1.005) tips.push(`You entered ${sup.dm.toFixed(1)} kg DM but this cow can eat about ${dmi.toFixed(1)} kg: remove ${(sup.dm - dmi).toFixed(1)} kg.`);
+    if (kgMode && sup.dm > dmi * 1.02) tips.push(`You entered ${sup.dm.toFixed(1)} kg DM but this cow can eat about ${dmi.toFixed(1)} kg: remove ${(sup.dm - dmi).toFixed(1)} kg.`);
     if (kgMode && sup.dm < dmi * 0.95 && sup.NEL < req.NEL.total * 0.95) tips.push(`You entered ${sup.dm.toFixed(1)} kg DM and this cow can eat about ${dmi.toFixed(1)} kg: there is room for ${(dmi - sup.dm).toFixed(1)} kg more.`);
     const ne = nutrients[0], cp = nutrients[1];
     if (ne.status === "fail") {
@@ -321,25 +321,27 @@
     return x;
   }
 
-  // Best ration from a list of feeds: rules are hard limits, nutrient gaps are penalised.
+  // Best ration from a list of feeds. The feeding rules are hard limits. Energy comes first, then
+  // protein and the rest. If the needs do not fit in what she can eat, dry matter goes above the
+  // intake capacity by the smallest possible amount (xD) and the page says so.
   function optimise(D, inp, def) {
     const req = requirements(D, inp), src = inp.neSource || "table";
     const pool = def.feeds.map(n => D.FEED_INDEX[n]).filter(Boolean);
-    const k = pool.length, soft = ["dE", "dC", "dU", "dR", "dT", "eE", "eC", "eR"];
+    const k = pool.length, soft = ["dE", "dC", "dU", "dR", "dT", "eE", "eC", "eR", "xD"];
     const row = (fn, extra) => {
       const a = pool.map(fn).concat(soft.map(() => 0));
       if (extra) a[k + soft.indexOf(extra[0])] = extra[1];
       return a;
     };
     const ne = f => feedNE(f, src), cp = f => f.cp * 10, udp = f => f.cp * f.uip / 10, rdp = f => f.cp * f.dip / 10;
-    const E = req.NEL.total, C = req.CP.total, U = req.UDP.total, Rr = req.RDP.total, Td = req.TDN.total;
+    const [E, C, U, Rr, Td] = [req.NEL, req.CP, req.UDP, req.RDP, req.TDN].map(v => Math.max(1e-3, v.total));
     const rows = [
-      { a: row(() => 1), op: "<=", b: req.dmi },
-      { a: row(ne, ["dE", E]), op: ">=", b: E }, { a: row(ne, ["eE", -E]), op: "<=", b: E },
+      { a: row(() => 1, ["xD", -req.dmi]), op: "<=", b: req.dmi },
+      { a: row(ne, ["dE", E]), op: ">=", b: E }, { a: row(ne, ["eE", -E]), op: "<=", b: E * 1.01 },
       { a: row(cp, ["dC", C]), op: ">=", b: C }, { a: row(cp, ["eC", -C]), op: "<=", b: C * 1.05 },
       { a: row(udp, ["dU", U]), op: ">=", b: U },
       { a: row(rdp, ["dR", Rr]), op: ">=", b: Rr }, { a: row(rdp, ["eR", -Rr]), op: "<=", b: Rr * 1.2 },
-      { a: row(f => f.tdn / 100, ["dT", Td]), op: ">=", b: Td },
+      { a: row(f => f.tdn / 100, ["dT", Td]), op: ">=", b: Td * 0.96 },
       { a: row(f => (f.group === "forage" ? 1 : 0) - (def.forageMin + 0.15) / 100), op: ">=", b: 0 },
       { a: row(f => f.fat / 100 - 0.049), op: "<=", b: 0 },
     ];
@@ -348,23 +350,23 @@
     });
     pool.forEach((f, i) => {
       const lim = f.max != null ? f.max : /^Straw/.test(f.name) ? 40 : null; // straw cap: practical, not from the tables
-      const lo = def.own ? Math.min(3, lim == null ? 3 : lim / 3) : (def.min || {})[f.name];
-      if (lim != null) rows.push({ a: row((g, j) => (j === i ? 1 : 0) - (lim - 0.1) / 100), op: "<=", b: 0 });
+      const lo = (def.min || {})[f.name];
+      if (lim != null) rows.push({ a: row((g, j) => (j === i ? 1 : 0) - (lim - 0.2) / 100), op: "<=", b: 0 });
+      const b = D.FEED_INDEX[def.base];
+      if (f.group === "forage" && f !== b && !/^Straw/.test(f.name)) rows.push({ a: row(g => (g === b ? 1 : g === f ? -1 : 0)), op: ">=", b: 0 });
       if (lo) rows.push({ a: row((g, j) => (j === i ? 1 : 0) - lo / 100), op: ">=", b: 0 });
     });
-    const w = { dE: -100, dC: -60, dU: -30, dR: -15, dT: -15, eE: -30, eC: -60, eR: -5 };
-    const c = pool.map(f => (f.group === "forage" ? 0.2 : 0.1) / req.dmi).concat(soft.map(s => w[s]));
+    const w = { dE: -2000, dC: -800, dU: -400, dR: -300, dT: -300, xD: -100, eE: -30, eC: -20, eR: -5 };
+    const c = pool.map(f => (f.group === "forage" ? 3 : 0.5) / req.dmi).concat(soft.map(s => w[s]));
     const x = simplex(c, rows);
     if (!x) return null;
-    const pick = g => pool.map((f, i) => [f.name, Math.round(x[i] * 100) / 100]).filter((r, i) => pool[i].group === g && r[1] >= (/^Fat/.test(r[0]) ? 0.02 : 0.1));
+    const pick = g => pool.map((f, i) => [f.name, Math.round(x[i] * 100) / 100]).filter((r, i) => pool[i].group === g && r[1] >= 0.02);
     return Object.assign({}, inp, { mode: "kg", forages: pick("forage"), energy: pick("energy"), protein: pick("protein") });
   }
 
   function scenarios(D, inp) {
-    const own = [].concat(inp.forages, inp.energy, inp.protein).map(r => r[0]).filter((x, i, a) => a.indexOf(x) === i);
-    return D.SCENARIOS.map(s => {
-      const def = Object.assign({}, s, s.own ? { feeds: own } : {});
-      const input = def.feeds.length ? optimise(D, inp, def) : null;
+    return D.SCENARIOS.map(def => {
+      const input = optimise(D, inp, def);
       return { def, input, result: input ? formulate(D, input) : null };
     });
   }

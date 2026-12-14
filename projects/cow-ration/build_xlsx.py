@@ -451,7 +451,7 @@ for i, (lab, unit, rq, sp, hi) in enumerate(nut):
     put(ws_c, f"I{rr}", f"=Calc!{sp}", f_link, fill_out, fmt="0.00" if unit in ("kg DM", "kg", "Mcal") else "0", border=box)
     put(ws_c, f"J{rr}", f"=IF(H{rr}>0,I{rr}/H{rr},0)", fmt="0%", border=box)
     st = '"OK"' if hi is None else f'IF(J{rr}<0.95,"LOW",IF(J{rr}>{hi},"HIGH","OK"))'
-    put(ws_c, f"K{rr}", f"={st}" if hi is not None else '=IF(J5>1.005,"HIGH",IF(J5<0.95,"CHECK","OK"))', f_bold, border=box, align=Alignment(horizontal="center"))
+    put(ws_c, f"K{rr}", f"={st}" if hi is not None else '=IF(J5>1.02,"HIGH",IF(J5<0.95,"CHECK","OK"))', f_bold, border=box, align=Alignment(horizontal="center"))
 put(ws_c, "F13", "Vitamin A (premix)", border=box); put(ws_c, "G13", "1000 IU", border=box)
 put(ws_c, "H13", f"={CR['va']}", f_link, fill_out, fmt="0", border=box); put(ws_c, "I13", "premix", border=box)
 put(ws_c, "F14", "Vitamin D (premix)", border=box); put(ws_c, "G14", "1000 IU", border=box)
@@ -465,7 +465,7 @@ for c in "GHIJK":
 rules = [
     ("1. Forage : concentrate (min 50% forage, 60/40 better)", f'=TEXT({CR["f"]},"0%")&" / "&TEXT(1-{CR["f"]},"0%")',
      f'=IF({CR["f"]}<0.4999,"FAIL",IF({CR["f"]}<0.5999,"CHECK","PASS"))'),
-    ("2. Fat at most 5% of DM", f'=TEXT({CR["fatpct"]},"0.0")&"% fat"', f'=IF({CR["fatpct"]}>5,"FAIL",IF({CR["fatpct"]}>4.5,"CHECK","PASS"))'),
+    ("2. Fat at most 5% of DM", f'=TEXT({CR["fatpct"]},"0.0")&"% fat"', f'=IF({CR["fatpct"]}>5,"FAIL","PASS")'),
     ("3. Diverse starch sources (fast + slow)", f'={CR["nst"]}&" sources"&IF({CR["fast"]}=1," | fast","")&IF({CR["slow"]}=1," | slow","")',
      f'=IF(AND({CR["nst"]}>=2,{CR["fast"]}=1,{CR["slow"]}=1),"PASS",IF({CR["nst"]}>=2,"CHECK","FAIL"))'),
     ("4. Forage = base, concentrate covers the needs", f'="forage covers "&TEXT({CR["s_fnel"]}/{CR["nel"]},"0%")&" NEL, "&TEXT({CR["s_fcp"]}/{CR["cp"]},"0%")&" CP"',
@@ -528,7 +528,7 @@ ws_s = wb.create_sheet("Scenarios", 1)
 SR0, SN = 6, 26
 SRL = SR0 + SN - 1
 put(ws_s, "A1", "Three scenarios for this cow", f_title)
-put(ws_s, "A2", "Same cow, three different rations, in kg DM per day. Yellow cells can be edited; every check below is live against the cow on Controller.", f_note)
+put(ws_s, "A2", "Three rations that cover her energy and protein, chosen from all the course feeds (not from your selection), in kg DM per day. Yellow cells can be edited; every check below is live against the cow on Controller.", f_note)
 put(ws_s, "A3", "New cow? Set it on projects.lynnhamad.com/cow-ration, press Copy for Excel, then paste on cell A6.", f_note)
 header_row(ws_s, 5, 1, ["Feed"] + [f"{d['id']}. {d['title']} (kg DM)" for d in data.SCENARIOS])
 ws_s.row_dimensions[5].height = 44
@@ -571,10 +571,10 @@ def nrow(key, label, fn, need, hi, fmt="0.00"):
     srow(key + "_st", "   % of need, status", lambda c_, g: f'=TEXT({c_}{k}/$E{k},"0%")&IF({c_}{k}/$E{k}<0.95," LOW",IF({c_}{k}/$E{k}>{hi}," HIGH"," OK"))', None, None)
 
 
-nrow("dm", "Dry matter, kg (need = intake capacity)", lambda c_, g: f"=SUM({g})", CR["dmi"], 1.005)
+nrow("dm", "Dry matter, kg (need = intake capacity)", lambda c_, g: f"=SUM({g})", CR["dmi"], 1.02)
 for c_ in "BCD":  # eating less than capacity is fine when the needs are met
     k = SRES["dm"]
-    ws_s[f"{c_}{SRES['dm_st']}"].value = f'=TEXT({c_}{k}/$E{k},"0%")&IF({c_}{k}/$E{k}>1.005," TOO MUCH"," of capacity")'
+    ws_s[f"{c_}{SRES['dm_st']}"].value = f'=TEXT({c_}{k}/$E{k},"0%")&IF({c_}{k}/$E{k}>1.02," ABOVE CAPACITY"," of capacity")'
 srow("fed", "As fed, kg", lambda c_, g: f"=SUMPRODUCT(({SC['DM %']}>0)*{g}/({SC['DM %']}+({SC['DM %']}=0))*100)", bold=True)
 nrow("nel", "Net energy NEL, Mcal", lambda c_, g: f"=SUMPRODUCT({g},{SC['NEL /kg']})", CR["nel"], 1.10)
 nrow("cp", "Crude protein, g", lambda c_, g: f"=SUMPRODUCT({g},{SC['CP']})*10", CR["cp"], 1.15, "0")
@@ -591,7 +591,7 @@ srow("fat", "Rule 2: fat % of DM (max 5)", lambda c_, g: f"=IF({c_}{SRES['dm']}>
 srow("st", "Rule 3: starch sources", lambda c_, g: f'=IF(AND(SUMPRODUCT(({SC["Starch"]}="F")*({g}>0.01))>0,SUMPRODUCT(({SC["Starch"]}="S")*({g}>0.01))>0),"fast + slow","CHECK")')
 srow("mx", "Feeds above their max % of DMI", lambda c_, g: f"=IF({c_}{SRES['dm']}>0,SUMPRODUCT(({SC['Max %']}>0)*({g}/{c_}{SRES['dm']}*100>{SC['Max %']}+0.000001)),0)", 0, "0")
 sg = f"B{SRL + 3}:D{r_}"
-for txt, fl in (("LOW", "FFC7CE"), ("TOO MUCH", "FFC7CE"), ("CHECK", "FFEB9C"), ("HIGH", "FFEB9C"), (" OK", "C6EFCE")):
+for txt, fl in (("LOW", "FFC7CE"), ("ABOVE", "FFEB9C"), ("CHECK", "FFEB9C"), ("HIGH", "FFEB9C"), (" OK", "C6EFCE")):
     ws_s.conditional_formatting.add(sg, FormulaRule(formula=[f'ISNUMBER(SEARCH("{txt}",B{SRL + 3}))'], fill=PatternFill("solid", bgColor=fl), stopIfTrue=True))
 for d in data.SCENARIOS:
     r_ += 1
@@ -648,6 +648,23 @@ for c_ in "BCD":
     put(ws_e, f"{c_}19", f"={c_}11/{c_}17/1000", fmt="0.0%", border=box)
 put(ws_e, "A21", f'=IF(B5<{CR["nel_m"]}+{CR["nel_p"]}+{CR["nel_c"]},"This energy does not even cover maintenance: no milk can be paid for.","")', f_bold)
 put(ws_e, "A22", "Weight change: 1 kg gained costs 5.11 Mcal and 1 kg lost gives 4.92 Mcal (Table A-6).", f_note)
+put(ws_e, "A24", "What to feed her for this energy (kg DM per day)", f_title)
+put(ws_e, "A25", "The three rations of the Scenarios sheet, scaled so each supplies exactly the energy above. Live.", f_note)
+header_row(ws_e, 26, 1, ["Feed"] + [f"{d['id']}. {d['title']}" for d in data.SCENARIOS])
+for i in range(SN):
+    rr, sr = 27 + i, SR0 + i
+    put(ws_e, f"A{rr}", f'=IF(Scenarios!A{sr}="","",Scenarios!A{sr})', border=box)
+    for c_ in "BCD":
+        put(ws_e, f"{c_}{rr}", f'=IF(N(Scenarios!{c_}{sr})=0,"",Scenarios!{c_}{sr}*$B$5/Scenarios!{c_}${SRES["nel"]})', fmt="0.00", border=box)
+EB = 27 + SN
+for k, (lab, key, need, fm) in enumerate([("Total, kg DM", "dm", "C17", "0.00"), ("Total as fed, kg", "fed", None, "0.00"), ("Energy NEL, Mcal", "nel", "C10", "0.00"), ("Crude protein, g", "cp", "C11", "0"), ("UDP, g", "udp", "C13", "0")]):
+    put(ws_e, f"A{EB + k}", lab, f_bold, border=box)
+    for c_ in "BCD":
+        put(ws_e, f"{c_}{EB + k}", f"=Scenarios!{c_}{SRES[key]}*$B$5/Scenarios!{c_}{SRES['nel']}", f_bold, fmt=fm, border=box)
+    if need:
+        put(ws_e, f"E{EB + k}", f"={need}", f_link, fmt=fm, border=box)
+put(ws_e, f"E{EB - 1}", "Need (solved for milk)", f_note)
+ws_e.column_dimensions["E"].width = 22
 ws_e.column_dimensions["A"].width = 66
 for c_ in "BCD":
     ws_e.column_dimensions[c_].width = 22
@@ -673,8 +690,8 @@ lines_m = [
     ("6. Rules: (1) forage at least 50% of DM, 60/40 better; (2) fat at most 5% of DM; (3) starch sources diverse (fast: barley, wheat, oats, rye, HM corn, molasses, whey; slow: dry corn, sorghum, hominy); (4) forage is the base, concentrate covers the needs.", f_base),
     ("7. Minerals: P gap closed with dicalcium phosphate (18% P, 23% Ca), then Ca gap with limestone (38% Ca); salt as % of DMI. These are standard values, not from the course.", f_base),
     ("8. kg as fed = kg DM / DM%. Concentrate DM% are assumptions (the tables give none) shown in blue on Feeds; edit them to your feed analysis.", f_base),
-    ("9. Scenarios sheet: three different rations for the cow. The kg shown were optimised by the web page for the cow on Controller when this file was built. If you change the cow, the needs and checks update at once; to get new kg, set the same cow on projects.lynnhamad.com/cow-ration, press Copy for Excel and paste on the first yellow cell.", f_base),
-    ("10. Energy fixed sheet: the inverse problem. Energy is given; it solves for the milk (or the weight change) it can pay for, then for every other requirement. Exact, because needs are linear in milk and in weight change.", f_base),
+    ("9. Scenarios sheet: three different rations that cover the cow on energy and protein, from all the course feeds. The kg shown were optimised by the web page for the cow on Controller when this file was built. If you change the cow, the needs and checks update at once; to get new kg, set the same cow on projects.lynnhamad.com/cow-ration, press Copy for Excel and paste on the first yellow cell.", f_base),
+    ("10. Energy fixed sheet: the inverse problem. Energy is given; it solves for the milk (or the weight change) it can pay for, then for every other requirement, and suggests three rations that supply exactly that energy (the Scenarios rations scaled to it). Exact, because needs are linear in milk and in weight change.", f_base),
     ("Status: LOW below 95% of need; HIGH above the tolerance shown; OK in between.", f_base),
     ("Limitation: INRA gives an ingestion capacity in fill units; concentrates fill less than forage, so real DMI with 40-50% concentrate is usually higher. Use the DMI override with a measured intake.", f_base),
     ("Sources: Nutrition des Ruminants, Prof. Chadi Hosri, Universite Libanaise, Faculte d'Agronomie (INRA 2007, ICAR 2013, NRC-style tables A-3, A-6, A-9, A-10, A-11).", f_note),

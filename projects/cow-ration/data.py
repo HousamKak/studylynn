@@ -241,21 +241,25 @@ CLASS_KG = {
     "protein": [["Soybean meal (48)", 1]],
 }
 
-# Three alternative rations computed for every cow. "own" uses the feeds the user selected.
-# min = smallest % of the ration DM for that feed (keeps the named base feed in the ration).
+# Three rations computed for every cow from the course feed tables, independent of the feeds
+# the user selected. base = the forage given in the largest amount (straw aside, it only fills up
+# cows with low needs). min = smallest % of the ration DM for that feed (keeps the base feed in).
+_CONC = ["Corn, shelled, ground", "Barley", "Wheat", "Wheat bran", "Cottonseed, fuzzy (whole)", "Fat (bypass/added fat)",
+         "Soybean meal (48)", "Soybeans, heated", "Corn gluten meal", "Distillers grain, corn"]
 SCENARIOS = [
-    {"id": "A", "title": "Your feeds", "own": True, "forageMin": 50,
-     "why": "The feeds you selected, with the amounts rebalanced. At least 50% forage."},
-    {"id": "B", "title": "Corn silage based", "forageMin": 50,
-     "why": "Corn silage first, some alfalfa hay for fiber. At least 50% forage.",
-     "min": {"Corn silage, high in grain": 20, "Alfalfa hay, early bloom": 10},
-     "feeds": ["Corn silage, high in grain", "Alfalfa hay, early bloom", "Straw, wheat",
-               "Corn, shelled, ground", "Barley", "Wheat bran", "Cottonseed, fuzzy (whole)",
-               "Soybean meal (48)", "Corn gluten meal"]},
-    {"id": "C", "title": "Alfalfa hay based, 60/40", "forageMin": 60,
-     "why": "Alfalfa hay first, at the better 60/40 ratio.",
-     "min": {"Alfalfa hay, early vegetative": 20},
-     "feeds": ["Alfalfa hay, early vegetative", "Corn silage, average in grain", "Straw, barley",
-               "Sorghum (milo)", "Wheat", "Beet pulp, plain", "Fat (bypass/added fat)",
-               "Soybeans, heated", "Distillers grain, corn"]},
+    {"id": "A", "title": "Corn silage based", "forageMin": 50,
+     "base": "Corn silage, high in grain",
+     "why": "Corn silage first, then alfalfa hay. At least 50% forage.",
+     "min": {"Corn silage, high in grain": 25, "Alfalfa hay, early vegetative": 8},
+     "feeds": ["Corn silage, high in grain", "Alfalfa hay, early vegetative", "Straw, wheat"] + _CONC},
+    {"id": "B", "title": "Alfalfa hay based", "forageMin": 50,
+     "base": "Alfalfa hay, early vegetative",
+     "why": "Alfalfa hay first, then corn silage. At least 50% forage.",
+     "min": {"Alfalfa hay, early vegetative": 28},
+     "feeds": ["Alfalfa hay, early vegetative", "Corn silage, high in grain", "Straw, barley"] + _CONC},
+    {"id": "C", "title": "Spring pasture based", "forageMin": 60,
+     "base": "Bromegrass, pasture spring",
+     "why": "Fresh spring grass first. At least 60% forage, the better ratio.",
+     "min": {"Bromegrass, pasture spring": 30, "Alfalfa hay, early vegetative": 5},
+     "feeds": ["Bromegrass, pasture spring", "Alfalfa hay, early vegetative", "Corn silage, high in grain", "Straw, wheat"] + _CONC},
 ]
