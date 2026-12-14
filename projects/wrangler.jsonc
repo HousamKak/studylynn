@@ -2,6 +2,7 @@
   // Static site for projects.lynnhamad.com (Cloudflare Workers static assets).
   // Rebuild with: python cow-ration/build.py   Deploy with: npx wrangler deploy
   "name": "lynn-projects",
+  "account_id": "f6ce18f33fc63cb4bc7b5114d67a7399",
   "compatibility_date": "2026-10-06",
   "assets": {
     "directory": "./site",
