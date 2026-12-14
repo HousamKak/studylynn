@@ -1,3 +1,4 @@
+/* global module */
 /* Dairy cow ration engine. Pure functions, no DOM. Data tables come from data.py
    (injected as DATA by build.py). Mirrors the formulas of the Excel workbook. */
 (function (root) {
@@ -324,7 +325,7 @@
   function optimise(D, inp, def) {
     const req = requirements(D, inp), src = inp.neSource || "table";
     const pool = def.feeds.map(n => D.FEED_INDEX[n]).filter(Boolean);
-    const k = pool.length, soft = ["dE", "dC", "dU", "dR", "dT", "eE", "eC", "eR"], n = k + soft.length;
+    const k = pool.length, soft = ["dE", "dC", "dU", "dR", "dT", "eE", "eC", "eR"];
     const row = (fn, extra) => {
       const a = pool.map(fn).concat(soft.map(() => 0));
       if (extra) a[k + soft.indexOf(extra[0])] = extra[1];
