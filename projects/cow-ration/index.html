@@ -164,6 +164,15 @@ main{scroll-margin-top:8px}
 .scen{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg);display:flex;flex-direction:column;min-width:0}
 .energyline{font-size:13px;margin:2px 0 8px}
 .eatmore{background:var(--amber-soft);border-radius:10px;padding:8px 10px;margin:10px 0 0;font-size:12.5px}
+.facts-tools{display:grid;grid-template-columns:1fr 1fr 200px;gap:10px;align-items:start;margin-bottom:10px}
+.facts-tools .seg{margin:0}
+.facts{max-height:72vh}
+.facts th{white-space:normal;min-width:74px;vertical-align:bottom;text-transform:none;letter-spacing:0;font-size:12px}
+.facts td:last-child,.facts th:last-child{text-align:left}
+.facts th:first-child,.facts td:first-child{position:sticky;left:0;background:var(--panel);min-width:210px;white-space:normal;z-index:1;border-right:1px solid var(--line)}
+.facts th:first-child{z-index:2}
+@media (max-width:980px){.facts-tools{grid-template-columns:1fr}}
+@media (max-width:640px){.facts th:first-child,.facts td:first-child{min-width:130px;max-width:130px}.facts td input{min-height:36px}.facts th{min-width:62px}.facts{max-height:60vh}.tab{padding:11px 2px;font-size:12px}}
 .sect{font:600 17px Fraunces,Georgia,serif;margin:20px 0 10px}
 .seg button:disabled{opacity:.4;cursor:default}
 .verdict .btn{margin-top:10px}
@@ -273,6 +282,7 @@ main{scroll-margin-top:8px}
         <button type="button" class="tab" role="tab" data-tab="ration">Ration</button>
         <button type="button" class="tab" role="tab" data-tab="scen">3 scenarios</button>
         <button type="button" class="tab" role="tab" data-tab="energy">Energy fixed</button>
+        <button type="button" class="tab" role="tab" data-tab="facts">Food facts</button>
         <button type="button" class="tab" role="tab" data-tab="details">Details</button>
       </div>
 
@@ -328,6 +338,20 @@ main{scroll-margin-top:8px}
         </div>
       </section>
 
+      <section data-panel="facts">
+        <div class="card" id="libCard">
+          <h2>Food facts per 100 g</h2>
+          <p class="note" style="margin-top:-6px" id="factsNote"></p>
+          <div class="facts-tools">
+            <div class="seg" id="basisSeg"><button type="button" data-basis="dm">Per 100 g dry matter</button><button type="button" data-basis="fed">Per 100 g as fed</button></div>
+            <div class="seg" id="whichSeg"><button type="button" data-which="all">All foods</button><button type="button" data-which="used">In these rations</button></div>
+            <input type="text" id="libSearch" placeholder="Search a food" aria-label="Search a food">
+          </div>
+          <div class="lib-scroll facts"><table class="lib" id="libTbl"></table></div>
+          <p class="note">Energy is net energy for milk (NEL). Protein splits into the part degraded in the rumen (RDP) and the part that escapes it (UDP). NDF and ADF are fiber; ADF is included in NDF. Starch and sugar is the NFC column of the course tables. Urea is not protein: its value is nitrogen x 6.25. Sources: tables A-9, A-10 and A-11. Salt, dicalcium phosphate and limestone are standard values.</p>
+        </div>
+      </section>
+
       <section data-panel="details">
         <div class="card">
           <h2>How the requirements were built</h2>
@@ -342,12 +366,6 @@ main{scroll-margin-top:8px}
             </div>
           </div>
           <p class="note" id="reqNote"></p>
-        </div>
-        <div class="card" id="libCard">
-          <h2>Feed library</h2>
-          <p class="note" style="margin-top:-6px">Tables A-9, A-10 and A-11. The course does not print the DM% of concentrates: those marked * are assumptions, edit them to match your feed analysis.</p>
-          <input type="text" class="lib-search" id="libSearch" placeholder="Search feeds" aria-label="Search feeds">
-          <div class="lib-scroll"><table class="lib" id="libTbl"></table></div>
         </div>
       </section>
       </div>
@@ -949,7 +967,7 @@ function update(){
     `<tr><td><div class="feedname"><span class="dot" style="background:var(--muted)"></span>Vitamin premix <span class="note">to supply A ${fmt(req.vitA,0)} and D ${fmt(req.vitD,0)} thousand IU</span></div></td><td colspan="3" class="note" style="text-align:right">dose per premix label</td><td class="wide" colspan="3"></td></tr>`+
     `</tbody><tfoot><tr><td>Total per cow per day</td><td class="num">${fmt(r.totals.kgDM,2)}</td><td class="wide"></td><td class="num">${fmt(r.totals.kgFed,2)}</td><td></td><td class="num wide">${fmt(r.sup.CP,0)}</td><td class="num wide">${fmt(r.sup.NEL,2)}</td></tr></tfoot>`;
   $("herdNote").innerHTML = (r.herd>1?`<b>Herd of ${r.herd}:</b> ${fmt(r.totals.kgFed*r.herd,0)} kg as fed per day, ${fmt(r.totals.kgFed*r.herd*30/1000,2)} t per 30 days. `:"")+
-    `kg as fed = kg DM ÷ DM%. * concentrate DM% is an assumption, edit it in the feed library.`;
+    `kg as fed = kg DM ÷ DM%. * concentrate DM% is an assumption, edit it in Food facts (last columns).`;
 
   $("bars").innerHTML = n.map(x=>{
     const w=Math.min(150,100*x.ratio), col=x.status==="ok"?"var(--green)":x.status==="warn"?"var(--amber)":"var(--red)";
@@ -979,7 +997,7 @@ function update(){
     rowR("NEL",req.NEL,"Mcal",2)+rowR("CP",req.CP,"g",0)+rowR("RDP",req.RDP,"g",0)+rowR("UDP",req.UDP,"g",0)+rowR("TDN",req.TDN,"kg",2)+rowR("Ca",req.Ca,"g",0)+rowR("P",req.P,"g",0)+`</tbody>`;
   $("reqNote").textContent = `Growth allowance on maintenance: ×${req.gf}. ICAR pregnancy band: ${req.pregBand||"none"} (month ${fmt(req.gestMonth,1)}). `+
     `Ration targets per kg DM: ${fmt(r.eT,2)} Mcal NEL and ${fmt(r.cT/10,1)}% CP. Fat in ration: ${fmt(r.fatPct,1)}% of DM.`;
-  renderVerdict(r); renderScen(); renderEnergy();
+  renderVerdict(r); renderScen(); renderEnergy(); renderLib();
 }
 
 const shortOf = r => r.nutrients.filter(x=>x.status==="fail").map(x=>`${x.key==="NEL"?"energy":x.key} ${fmt(100*x.ratio,0)}%`);
@@ -1063,17 +1081,36 @@ $("eBtn").onclick=runEnergy;
 $("eIn").oninput=()=>{ const v=$("eIn").value; S.energyFixed = v===""? null : +v; };
 $("eIn").onkeydown=e=>{ if(e.key==="Enter") runEnergy(); };
 
-/* ---------- feed library ---------- */
+/* ---------- food facts ---------- */
+let basis="dm", which="all";
+// Course values are % of dry matter, which is g per 100 g of dry matter. As fed = x DM% / 100.
+const FACTS=[["Energy, kcal",f=>E.feedNE(f,"table")*100,0],["Protein, g",f=>f.cp,1],["RDP, g",f=>f.cp*f.dip/100,1],["UDP, g",f=>f.cp*f.uip/100,1],
+  ["Fat, g",f=>f.fat,1],["Fiber NDF, g",f=>f.ndf,1],["Fiber ADF, g",f=>f.adf,1],["Starch and sugar, g",f=>f.nfc,1],["TDN, g",f=>f.tdn,1],["Minerals (ash), g",f=>f.ash,1],
+  ["Calcium, mg",f=>f.ca*1000,0],["Phosphorus, mg",f=>f.p*1000,0]];
+const TYPE={forage:"Forage",energy:"Energy",protein:"Protein",mineral:"Mineral"};
 function renderLib(){
-  const q=($("libSearch").value||"").toLowerCase();
-  const cols=[["dm","DM %"],["cp","CP"],["uip","UIP"],["ndf","NDF"],["tdn","TDN"],["nel","NEL/lb"],["fat","Fat"],["ca","Ca"],["p","P"],["max","Max %DMI"]];
-  $("libTbl").innerHTML = `<thead><tr><th>Feed</th><th>Group</th>${cols.map(c=>`<th>${c[1]}</th>`).join("")}</tr></thead><tbody>`+
-    D.FEEDS.filter(f=>f.name.toLowerCase().includes(q)).map(f=>`<tr><td>${esc(f.name)}</td><td>${f.group}</td>`+
-      cols.map(([k])=>k==="dm"?`<td><input type="number" value="${f.dm}" data-feed="${esc(f.name)}" step="1" min="1" max="100">${f.dm_assumed?"*":""}</td>`:`<td class="num">${f[k]==null?"-":f[k]}</td>`).join("")+`</tr>`).join("")+`</tbody>`;
-  $("libTbl").querySelectorAll("input").forEach(el=>el.oninput=()=>{
-    const v=+el.value; if(v>0&&v<=100){ D.FEED_INDEX[el.dataset.feed].dm=v; S.dmEdits=S.dmEdits||{}; S.dmEdits[el.dataset.feed]=v; changed(); }
+  const q=($("libSearch").value||"").trim().toLowerCase();
+  document.querySelectorAll("#basisSeg button").forEach(b=>b.classList.toggle("on",b.dataset.basis===basis));
+  document.querySelectorAll("#whichSeg button").forEach(b=>b.classList.toggle("on",b.dataset.which===which));
+  $("factsNote").textContent = basis==="dm" ? "Values in 100 g of the food without its water. These are the course table values." : "Values in 100 g of the food as you weigh it, water included. Uses the dry matter % of each food.";
+  const used=new Set();
+  if(last) last.lines.forEach(l=>l.kgDM>0.0005&&used.add(l.feed.name));
+  (lastScen||[]).forEach(s=>s.result&&s.result.lines.forEach(l=>used.add(l.feed.name)));
+  const minerals=Object.values(D.MINERALS).map(m=>({name:m.name,group:"mineral",dm:m.dm,ca:m.ca,p:m.p}));
+  const show=D.FEEDS.filter(f=>which==="all"||used.has(f.name)).concat(minerals).filter(f=>f.name.toLowerCase().includes(q));
+  $("libTbl").innerHTML = `<thead><tr><th>Substance</th>${FACTS.map(c=>`<th>${c[0]}</th>`).join("")}<th>Dry matter, %</th><th>Type</th></tr></thead><tbody>`+
+    show.map(f=>{
+      const k=basis==="dm"?1:f.dm/100, min=f.group==="mineral";
+      return `<tr><td><span class="dot" style="background:${GCOL[f.group]||"var(--muted)"}"></span> ${esc(f.name)}</td>`+
+        FACTS.map(([l,fn,d],i)=>`<td class="num">${min&&i<10?"-":fmt(fn(f)*k,d)}</td>`).join("")+
+        `<td class="num">${min?f.dm:`<input type="number" value="${f.dm}" data-feed="${esc(f.name)}" step="1" min="1" max="100" aria-label="Dry matter % of ${esc(f.name)}">${f.dm_assumed?"*":""}`}</td><td>${TYPE[f.group]}</td>`+`</tr>`;
+    }).join("")+(show.length?"":`<tr><td colspan="15">No food with that name.</td></tr>`)+`</tbody>`;
+  $("libTbl").querySelectorAll("input").forEach(el=>el.onchange=()=>{
+    const v=+el.value; if(v>0&&v<=100){ D.FEED_INDEX[el.dataset.feed].dm=v; S.dmEdits=S.dmEdits||{}; S.dmEdits[el.dataset.feed]=v; changed(); renderLib(); }
   });
 }
+document.querySelectorAll("#basisSeg button").forEach(b=>b.onclick=()=>{basis=b.dataset.basis;renderLib()});
+document.querySelectorAll("#whichSeg button").forEach(b=>b.onclick=()=>{which=b.dataset.which;renderLib()});
 $("libSearch").oninput=renderLib;
 
 /* ---------- misc ---------- */
@@ -1095,7 +1132,7 @@ $("themeBtn").onclick=()=>{ const r=document.documentElement; const dark=r.datas
 function renderAll(){
   if(S.dmEdits) Object.entries(S.dmEdits).forEach(([k,v])=>{ if(D.FEED_INDEX[k]) D.FEED_INDEX[k].dm=v; });
   bindFields($("cowFields"),cowDefs); bindFields($("moreFields"),moreDefs);
-  renderRatio(); renderGroups(); renderLib(); $("hg").oninput(); calculate();
+  renderRatio(); renderGroups(); $("hg").oninput(); calculate();
 }
 $("calcBtn").onclick=()=>calculate(true);
 document.querySelector(".controls").addEventListener("keydown",e=>{ if(e.key==="Enter" && e.target.tagName==="INPUT" && e.target.id!=="hg"){ e.preventDefault(); calculate(true); } });

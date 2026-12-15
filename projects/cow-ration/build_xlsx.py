@@ -669,6 +669,44 @@ ws_e.column_dimensions["A"].width = 66
 for c_ in "BCD":
     ws_e.column_dimensions[c_].width = 22
 
+# ---------------------------------------------------------------- Food facts sheet (per 100 g)
+ws_n = wb.create_sheet("Food facts", 3)
+put(ws_n, "A1", "Food facts per 100 g", f_title)
+put(ws_n, "A2", "Every food in the calculator. Choose the basis in the yellow cell: dry matter (course table values) or as fed (water included).", f_note)
+put(ws_n, "A3", "Values per 100 g of", f_bold)
+put(ws_n, "B3", "Dry matter", f_input, fill_in, border=box)
+dv_b = DataValidation(type="list", formula1='"Dry matter,As fed"', allow_blank=False)
+ws_n.add_data_validation(dv_b)
+dv_b.add("B3")
+NC = [("Energy NEL, kcal", "{s}L{r}*220.462262", "0"), ("Protein, g", "{s}D{r}", "0.0"), ("RDP, g", "{s}D{r}*{s}F{r}/100", "0.0"),
+      ("UDP, g", "{s}D{r}*{s}E{r}/100", "0.0"), ("Fat, g", "{s}N{r}", "0.0"), ("Fiber NDF, g", "{s}I{r}", "0.0"), ("Fiber ADF, g", "{s}H{r}", "0.0"),
+      ("Starch and sugar (NFC), g", "{s}J{r}", "0.0"), ("TDN, g", "{s}K{r}", "0.0"), ("Minerals (ash), g", "{s}O{r}", "0.0"),
+      ("Calcium, mg", "{s}P{r}*1000", "0"), ("Phosphorus, mg", "{s}Q{r}*1000", "0")]
+header_row(ws_n, 5, 1, ["Substance", "Type", "Dry matter, %"] + [c[0] for c in NC])
+ws_n.row_dimensions[5].height = 42
+for i in range(len(feeds)):
+    rr, fr = 6 + i, 2 + i
+    put(ws_n, f"A{rr}", f"=Feeds!A{fr}", border=box)
+    put(ws_n, f"B{rr}", f"=Feeds!B{fr}", border=box)
+    put(ws_n, f"C{rr}", f"=Feeds!C{fr}", fmt="0", border=box)
+    for k, (_, fx, fm) in enumerate(NC):
+        put(ws_n, f"{L(4 + k)}{rr}", "=" + fx.format(s="Feeds!", r=fr) + f'*IF($B$3="As fed",$C{rr}/100,1)', fmt=fm, border=box)
+for i, m_ in enumerate(M.values()):
+    rr = 6 + len(feeds) + i
+    put(ws_n, f"A{rr}", m_["name"], border=box)
+    put(ws_n, f"B{rr}", "Mineral", border=box)
+    put(ws_n, f"C{rr}", m_["dm"], fmt="0", border=box)
+    for k in range(10):
+        put(ws_n, f"{L(4 + k)}{rr}", "-", border=box, align=Alignment(horizontal="right"))
+    for col_, key_ in (("N", "ca"), ("O", "p")):
+        put(ws_n, f"{col_}{rr}", f'={m_[key_]}*1000*IF($B$3="As fed",$C{rr}/100,1)', fmt="0", border=box)
+put(ws_n, f"A{rr + 2}", "Sources: Tables A-9, A-10, A-11 (course p.22-23). Concentrate dry matter % is assumed (edit it on Feeds). Minerals: standard values. Urea: protein value is nitrogen x 6.25.", f_note)
+ws_n.column_dimensions["A"].width = 38
+for k in range(2, 16):
+    ws_n.column_dimensions[L(k)].width = 12
+ws_n.freeze_panes = "B6"
+ws_n.auto_filter.ref = f"A5:O{rr}"
+
 # ---------------------------------------------------------------- Method sheet
 ws_m.column_dimensions["A"].width = 120
 lines_m = [
