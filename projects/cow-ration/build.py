@@ -4,6 +4,7 @@ from dump_data import dump
 
 here = pathlib.Path(__file__).parent
 html = (here / "template.html").read_text(encoding="utf-8")
+html = html.replace("<!--GATE-->", (here / "gate.html").read_text(encoding="utf-8"))
 html = html.replace("/*DATA*/", json.dumps(dump(), separators=(",", ":")))
 html = html.replace("/*ENGINE*/", (here / "engine.js").read_text(encoding="utf-8"))
 (here / "index.html").write_text(html, encoding="utf-8")

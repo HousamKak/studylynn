@@ -5,6 +5,8 @@
 - projects.lynnhamad.com: static site in `projects/`. First project: the dairy cow ration calculator (`projects/cow-ration/`).
 - Calculator: inputs apply only on Calculate; feeds in % of group or kg DM (no "parts"); 3 scenarios per cow from all course feeds, always meeting 100% of energy (intake above the INRA capacity is flagged); Energy fixed (inverse) tab with suggested rations; Food facts tab and Excel sheet (per 100 g, dry matter or as fed); same math in the Excel file.
 
+- Calculator has a frontend password screen (`projects/cow-ration/gate.html`, live 2026-12-15). Only the sha256 is in the repo; never write the password in any file. Home page is open.
+
 ## Running
 Nothing local. Both sites are static.
 
